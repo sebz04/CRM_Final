@@ -57,16 +57,47 @@ All figures are in `outputs/figures/`. All numbers come from `outputs/tables/`.
 
 ---
 
-## Slide 5 — What kind of players get nominated? (A · 50s)
+## Slide 5 — What kind of players get nominated? (A · about 2 min)
 
-**Figure:** `fig5_pca_clusters.png`
+**Figure:** `fig5_pca_clusters.png` · optional live demo: interactive page → *Player types* view
 
 **On slide:** *"Complete attackers" are 15% of nominees but 7 of 12 winners*
 
 **Say:**
-> "We had ten overlapping stats, so we used PCA to compress them. The first component is overall attacking output and explains 46% of the variation. The second separates scorers from creators. Then k-means found four player types. 'Complete attackers', who both score *and* assist, are only 15% of nominees but produced 7 of the 12 winners. The two clear exceptions are Modrić and Rodri, and they're exactly the cases people point to when they call it a team award."
 
-**Caveat to mention if asked:** clusters partly mirror positions. Pure scorers are almost all forwards, but the 'defenders & keepers' group also holds 48 deep midfielders.
+*The problem*
+> "Before we can ask whether stats or trophies win the vote, we need a fair way to describe a player's stats. We collected ten of them for every nominee: goals, assists, goals per 90 minutes, assists per 90, league goals, league assists, Champions League goals and assists, Champions League minutes, total minutes, and cards.
+> The trouble is that many of these say the same thing. A player with lots of goals also has lots of league goals and a high goals-per-90. If we hand all ten to a model, it counts the same talent three times, and it can't tell which one actually matters."
+
+*PCA: squeezing ten stats into two scores*
+> "So we used a technique called PCA, short for principal component analysis. The idea is simple: find the few directions that capture most of the differences between players, and summarize each player with a score on each one.
+> Think of a school report card with ten grades. You could boil it down to two numbers: an overall grade, and whether the student leans toward math or toward writing. You lose some detail, but you keep the big picture.
+> That's what PCA did here. First we put every stat on the same scale, so minutes, which run into the thousands, don't drown out goals, which run into the tens. Then PCA found two scores. The first is *overall attacking output*: how much a player produces in total. It captures 46% of the differences between nominees. The second is *scorer versus creator*: does a player mostly finish chances, or mostly set them up for others? That adds another 18%. Together, two numbers keep about two-thirds of what ten stats were telling us.
+> That gives us this map. Further right means more attacking output. Higher up means more of a scorer, lower down more of a creator. Each dot is one nominee in one year, and bigger dots got more votes."
+
+*K-means: letting the data sort players into groups*
+> "Next we wanted to know: are there natural *types* of nominee? For that we used k-means clustering.
+> K-means works like this. You tell it how many groups you want, say four. It drops four markers on the map, assigns every player to the nearest marker, moves each marker to the middle of its group, and repeats until nothing changes. What's left are groups of players whose stat profiles look alike.
+> We tried two to seven groups. The fit scores were about the same for two, three and four, so we chose four because those groups were the easiest to describe in soccer terms."
+
+*Why this way*
+> "One important detail: neither PCA nor k-means ever saw the votes. They only looked at stats. So the player types aren't shaped by who won, which means we can then check fairly how each type actually did in the voting."
+
+*What we found*
+> "Here are the four types:
+> - **Complete attackers** score *and* create: about 30 goals and 20 assists in a typical year. They are only 15% of nominees, but they won 7 of the 12 awards and averaged 9.4% of the vote.
+> - **Pure scorers** score a lot but create less: about 34 goals and 8 assists. They won 3 times, all Messi and Ronaldo seasons.
+> - **Supporting attackers and midfielders** contribute in both directions but at a lower level. Average vote share: just over 1%.
+> - **Defenders, keepers and deep midfielders** produce few goals or assists. They are the biggest group, a third of all nominees, but average under 2% of the vote.
+> The two winners outside the attacking groups are Luka Modrić in 2018 and Rodri in 2024. They're exactly the cases people point to when they say the Ballon d'Or is really a team award. So in this picture, the trophy mostly goes to complete attackers, and the exceptions are rare. The two PCA scores also become the 'individual stats' in our regression on the next slides."
+
+**Optional live demo (about 20 seconds):** open the interactive page → *Player types*. Point at the gold-ringed winners on the right. Switch *Color by* to *Position* to show how far the types match positions. Search *Rodri*, then *Luka Modrić*, to highlight the two exceptions. Leave *Stat arrows* on: goals point up and right, assists down and right, which shows what the two axes mean.
+
+**Caveats to mention if asked:**
+- The types partly mirror positions. Pure scorers are almost all forwards, but the "defenders, keepers & deep mids" group also holds 48 midfielders.
+- The two-score map leaves out about a third of the variation in the stats. The regression uses a third PCA score as well (minutes and Champions League usage).
+- K-means always returns the number of groups you ask for. The groups are a useful summary, not a law of nature: the fit scores for 2–4 groups were similar (silhouette ≈ 0.33).
+- Our stats are attack-heavy (no free tackling or passing data), which is partly why defenders bunch together.
 
 ---
 
