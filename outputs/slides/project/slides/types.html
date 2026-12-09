@@ -1,0 +1,21 @@
+<section id="types" data-transition="fade">
+<div class="head">
+<p class="eyebrow">PCA + k-means clustering</p>
+<h2>“Complete attackers” are 15% of nominees but 7 of 12 winners</h2>
+</div>
+<div class="split" style="gap:56px;">
+<img class="fig" src="/_blob/6f41c821e4001a6532ed35c919b57748" alt="Scatter plot of nominees on the first two principal components, colored by four k-means player types, sized by vote share, with winners ringed. Complete attackers sit at high attacking output; Modrić 2018 and Rodri 2024 sit among the lower-output groups." style="width:800px; height:560px;">
+<div class="side" style="gap:26px;">
+<div class="point"><p class="label">PC1: overall attacking output</p><p class="txt">Explains 46% of the variation in ten overlapping stats.</p></div>
+<div class="point"><p class="label">PC2: scorer vs. creator</p><p class="txt">Explains another 18%. Four player types emerge from k-means.</p></div>
+<div class="point"><p class="label">The exceptions</p><p class="txt">Modrić (2018) and Rodri (2024): the cases people cite when they call it a team award.</p></div>
+</div>
+</div>
+<aside>Presenter A · about 50 seconds.
+
+We had ten overlapping stats, so we used PCA to compress them. The first component is overall attacking output and explains 46% of the variation. The second separates scorers from creators. Then k-means found four player types. Complete attackers, who both score and assist, are only 15% of nominees but produced 7 of the 12 winners. The two clear exceptions are Modrić and Rodri, and they’re exactly the cases people point to when they call it a team award.
+
+Optional live demo: open the interactive page, Player types view. Flip Color by to Position to show how far the types match positions, then search Luka Modrić or Rodri to highlight the two exceptions.
+
+If asked: the clusters partly mirror positions. Pure scorers are almost all forwards, but the defenders-and-keepers group also holds 48 deep midfielders. We chose k = 4 because silhouette scores were flat (about 0.33) for k = 2 to 4, and four groups were the most interpretable.</aside>
+</section>

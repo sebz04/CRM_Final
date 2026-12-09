@@ -1,0 +1,782 @@
+<title>Ballon d'Or Vote Network</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: scoreboard-style header, toolbar, then network canvas beside a detail panel (stacks on phones) */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #172033;
+  --muted: #5b6474;
+  --line: #d6dbe3;
+  --edge: #c3cad5;
+  --gold: #a87412;
+  --gold-soft: #f3e6c8;
+  --accent: #1f5fae;
+  --pos-Attack: #2a78d6;
+  --pos-Midfield: #eb6834;
+  --pos-Defender: #1baf7a;
+  --pos-Goalkeeper: #6250d6;
+  --club-fill: #eef1f5;
+  --dest: #1f6fd1;
+  --launch: #d4582a;
+  --type-0: #2a78d6;
+  --type-1: #eb6834;
+  --type-2: #1baf7a;
+  --type-3: #d99400;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141b; --surface: #171d26; --ink: #e7eaf0; --muted: #9aa3b2; --line: #2a3240;
+    --edge: #3a4454; --gold: #d9a93a; --gold-soft: #3a2f17; --accent: #6fa8f0;
+    --pos-Attack: #3987e5; --pos-Midfield: #d95926; --pos-Defender: #199e70; --pos-Goalkeeper: #9085e9;
+    --club-fill: #222a36; --dest: #4f95ea; --launch: #e0743f; --type-0: #3987e5; --type-1: #d95926; --type-2: #199e70; --type-3: #c98500; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141b; --surface: #171d26; --ink: #e7eaf0; --muted: #9aa3b2; --line: #2a3240;
+  --edge: #3a4454; --gold: #d9a93a; --gold-soft: #3a2f17; --accent: #6fa8f0;
+  --pos-Attack: #3987e5; --pos-Midfield: #d95926; --pos-Defender: #199e70; --pos-Goalkeeper: #9085e9;
+  --club-fill: #222a36; --dest: #4f95ea; --launch: #e0743f; --type-0: #3987e5; --type-1: #d95926; --type-2: #199e70; --type-3: #c98500; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+}
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 18px;
+}
+header { display: grid; gap: 6px; }
+.eyebrow {
+  font-family: var(--font-data); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 5vw, 52px); line-height: 1;
+  margin: 0; letter-spacing: 0.01em; text-wrap: balance;
+}
+h1 em { font-style: normal; color: var(--gold); }
+.lede { margin: 0; color: var(--muted); max-width: 68ch; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.group > .lbl { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button {
+  border: 0; background: transparent; color: var(--ink); font: 500 14px var(--font-body); padding: 7px 12px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); border-radius: 999px; padding: 5px 10px; font: 500 13px var(--font-body); cursor: pointer;
+}
+.chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+.chip[aria-pressed="false"] { opacity: 0.45; }
+select, input[type="search"] {
+  font: 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 8px;
+}
+input[type="search"] { width: 200px; max-width: 100%; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ghost { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 8px; padding: 6px 10px; font: 13px var(--font-body); cursor: pointer; }
+.disabled { opacity: 0.4; pointer-events: none; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.stat { border-top: 2px solid var(--ink); padding-top: 6px; display: grid; gap: 2px; }
+.stat b { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+.canvas {
+  position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  height: min(72vh, 680px); min-height: 420px; overflow: hidden;
+}
+.canvas svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.canvas svg:active { cursor: grabbing; }
+.hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 4px; }
+.zoom button { width: 30px; height: 30px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; font-size: 16px; cursor: pointer; }
+
+.link { stroke: var(--edge); stroke-opacity: 0.9; }
+.node { cursor: pointer; }
+.node .club { fill: var(--club-fill); stroke: var(--ink); stroke-width: 1.2; }
+.node .player { stroke: var(--surface); stroke-width: 1; }
+.node .ring { fill: none; stroke: var(--gold); stroke-width: 2.4; }
+.node text { font-family: var(--font-body); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.node text.club-label { font-weight: 600; font-size: 12px; }
+.node text.player-label { font-size: 10.5px; fill: var(--muted); }
+.bridge { fill: var(--club-fill); stroke: var(--muted); stroke-width: 1; }
+.bridge.dest { fill: var(--dest); stroke: var(--surface); }
+.bridge.launch { fill: var(--launch); stroke: var(--surface); }
+.faded { opacity: 0.12; }
+.axis line, .axis path { stroke: var(--line); }
+.axis text { fill: var(--muted); font: 11px var(--font-data); }
+.zero { stroke: var(--edge); stroke-dasharray: 3 4; }
+.axis-title { fill: var(--muted); font: 600 12px var(--font-body); }
+.dot { stroke: var(--surface); stroke-width: 1; cursor: pointer; }
+.dot-ring { fill: none; stroke: var(--gold); stroke-width: 2.2; pointer-events: none; }
+.dot-label { font: 600 11px var(--font-body); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.arrow line { stroke: var(--ink); stroke-width: 1.6; opacity: 0.75; }
+.arrow text { font: 600 11.5px var(--font-data); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+#arrowhead path { fill: var(--ink); opacity: 0.75; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.selected .club, .selected .player, .selected .bridge { stroke: var(--gold); stroke-width: 3; }
+
+.tip {
+  position: absolute; pointer-events: none; background: var(--ink); color: var(--surface); padding: 7px 9px; border-radius: 6px;
+  font-size: 12.5px; line-height: 1.35; max-width: 240px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+.tip b { font-weight: 600; }
+
+aside { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+aside h2 { font-family: var(--font-display); font-size: 28px; line-height: 1; margin: 0; font-weight: 700; }
+aside .sub { color: var(--muted); font-size: 13px; margin: 0; }
+aside p { margin: 0; }
+.kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kv div { display: grid; gap: 1px; }
+.kv b { font-family: var(--font-data); font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kv span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.list { display: grid; gap: 0; max-height: 360px; overflow: auto; border-top: 1px solid var(--line); }
+.row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 7px 0;
+  border-bottom: 1px solid var(--line); font-size: 13.5px; background: none; border-left: 0; border-right: 0; border-top: 0;
+  color: var(--ink); text-align: left; font-family: var(--font-body); width: 100%;
+}
+button.row { cursor: pointer; }
+button.row:hover { background: var(--bg); }
+.row .yr { font-family: var(--font-data); color: var(--muted); font-size: 12.5px; }
+.row .val { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.row small { color: var(--muted); display: block; font-size: 12px; }
+.badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; margin-left: 4px; background: var(--gold-soft); color: var(--gold); }
+.badge.plain { background: var(--bg); color: var(--muted); }
+.howto { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; }
+.howto b { font-weight: 600; }
+.listhead { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+.sq { width: 11px; height: 11px; border: 1.2px solid var(--ink); background: var(--club-fill); }
+.ringi { width: 11px; height: 11px; border: 2px solid var(--gold); border-radius: 50%; }
+.circ { width: 10px; height: 10px; border-radius: 50%; }
+footer { font-size: 12.5px; color: var(--muted); max-width: 90ch; }
+
+@media (max-width: 900px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .canvas { height: 460px; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Men's Ballon d'Or · 2013–2025 · 339 nominee-years · 155 players</div>
+    <h1>Who gets the <em>votes?</em></h1>
+    <p class="lede">Every nominee is linked to the club they played for in that award's eligibility window. Filter by years and position, click any club or player for details, switch to the career-move network to see which clubs elite players pass through, or open the player-type map from our PCA and clustering.</p>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="Network controls">
+    <div class="group">
+      <span class="lbl">View</span>
+      <div class="seg" id="view">
+        <button type="button" id="view-clubs" aria-pressed="true" data-view="clubs">Nominees &amp; clubs</button>
+        <button type="button" id="view-moves" aria-pressed="false" data-view="moves">Career moves</button>
+        <button type="button" id="view-types" aria-pressed="false" data-view="types">Player types</button>
+      </div>
+    </div>
+    <div class="group" id="years-group">
+      <span class="lbl">Years</span>
+      <select id="from" aria-label="From year"></select>
+      <span aria-hidden="true">–</span>
+      <select id="to" aria-label="To year"></select>
+    </div>
+    <div class="group" id="pos-group">
+      <span class="lbl">Position</span>
+      <span id="chips" class="group"></span>
+    </div>
+    <div class="group" id="types-opts" hidden>
+      <span class="lbl">Color by</span>
+      <div class="seg" id="colorby">
+        <button type="button" id="color-type" aria-pressed="true" data-c="type">Player type</button>
+        <button type="button" id="color-pos" aria-pressed="false" data-c="pos">Position</button>
+      </div>
+      <label class="check" for="arrows"><input type="checkbox" id="arrows" checked> Stat arrows</label>
+    </div>
+    <div class="group" id="types-group" hidden>
+      <span class="lbl">Type</span>
+      <span id="typechips" class="group"></span>
+    </div>
+    <div class="group">
+      <input type="search" id="search" list="names" placeholder="Find a player or club" aria-label="Find a player or club">
+      <datalist id="names"></datalist>
+      <button type="button" class="ghost" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="main">
+    <div class="canvas" id="canvas">
+      <svg id="svg" role="img" aria-label="Network graph of Ballon d'Or nominees and clubs"></svg>
+      <div class="zoom">
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+        <button type="button" id="zout" aria-label="Zoom out">−</button>
+        <button type="button" id="zfit" aria-label="Fit to view">⤢</button>
+      </div>
+      <div class="hint" id="hint">Drag to pan · scroll or pinch to zoom · drag nodes to move them</div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside id="panel" aria-live="polite"></aside>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <footer>
+    Data: official vote tables (Wikipedia) joined to Transfermarkt match data (dcaribou/transfermarkt-datasets, snapshot to July 2026). Vote share = a nominee's share of that year's total points or percentage, so years with different scoring systems compare fairly. Stats and trophies are counted inside each award's eligibility window (Nov–Oct before 2022, Aug–Jul from 2022). Career moves link clubs where a nominee played at least 900 minutes in consecutive spells, 2012/13–2025/26. Player types come from k-means clustering on PCA scores of ten individual stats.
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+const DATA = {"nominees": [{"y": 2013, "p": "Cristiano Ronaldo", "c": "Real Madrid", "pos": "Attack", "vs": 27.98, "rk": 1, "g": 55, "a": 17, "min": 4659, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": true, "x": 4.816, "yy": 1.895}, {"y": 2013, "p": "Lionel Messi", "c": "Barcelona", "pos": "Attack", "vs": 24.71, "rk": 2, "g": 55, "a": 14, "min": 3835, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 4.263, "yy": 1.592}, {"y": 2013, "p": "Franck Ribéry", "c": "Bayern", "pos": "Attack", "vs": 23.35, "rk": 3, "g": 16, "a": 22, "min": 3590, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": 2.166, "yy": -2.238}, {"y": 2013, "p": "Zlatan Ibrahimović", "c": "PSG", "pos": "Attack", "vs": 5.29, "rk": 4, "g": 32, "a": 21, "min": 3965, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 3.618, "yy": -0.29}, {"y": 2013, "p": "Neymar", "c": "Barcelona", "pos": "Midfield", "vs": 3.17, "rk": 5, "g": 4, "a": 7, "min": 1015, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -1.024, "yy": -3.043}, {"y": 2013, "p": "Andrés Iniesta", "c": "Barcelona", "pos": "Midfield", "vs": 2.08, "rk": 6, "g": 4, "a": 20, "min": 3892, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 0.411, "yy": -2.781}, {"y": 2013, "p": "Robin van Persie", "c": "Man United", "pos": "Attack", "vs": 1.79, "rk": 7, "g": 29, "a": 12, "min": 3677, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 1.357, "yy": -0.284}, {"y": 2013, "p": "Arjen Robben", "c": "Bayern", "pos": "Attack", "vs": 1.77, "rk": 8, "g": 19, "a": 16, "min": 2677, "t": "Supporting attackers & mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 5, "w": false, "x": 1.407, "yy": -1.263}, {"y": 2013, "p": "Gareth Bale", "c": "Tottenham", "pos": "Attack", "vs": 1.32, "rk": 9, "g": 25, "a": 14, "min": 3234, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.872, "yy": -1.004}, {"y": 2013, "p": "Andrea Pirlo", "c": "Juventus", "pos": "Midfield", "vs": 1.11, "rk": 10, "g": 4, "a": 8, "min": 3856, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": -1.516, "yy": -0.274}, {"y": 2013, "p": "Radamel Falcao", "c": "Atlético", "pos": "Attack", "vs": 1.08, "rk": 11, "g": 29, "a": 1, "min": 3760, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -0.847, "yy": 1.938}, {"y": 2013, "p": "Yaya Touré", "c": "Man City", "pos": "Midfield", "vs": 0.99, "rk": 12, "g": 11, "a": 6, "min": 3629, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -1.257, "yy": -0.118}, {"y": 2013, "p": "Robert Lewandowski", "c": "Dortmund", "pos": "Attack", "vs": 0.92, "rk": 13, "g": 40, "a": 12, "min": 4262, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 2.7, "yy": 1.83}, {"y": 2013, "p": "Philipp Lahm", "c": "Bayern", "pos": "Defender", "vs": 0.82, "rk": 14, "g": 0, "a": 20, "min": 4230, "t": "Supporting attackers & mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": -0.148, "yy": -2.244}, {"y": 2013, "p": "Xavi", "c": "Barcelona", "pos": "Midfield", "vs": 0.82, "rk": 14, "g": 6, "a": 11, "min": 3731, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": -0.819, "yy": -0.932}, {"y": 2013, "p": "Mesut Özil", "c": "Real Madrid", "pos": "Midfield", "vs": 0.71, "rk": 16, "g": 13, "a": 25, "min": 3607, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 2.192, "yy": -3.002}, {"y": 2013, "p": "Bastian Schweinsteiger", "c": "Bayern", "pos": "Midfield", "vs": 0.43, "rk": 17, "g": 7, "a": 13, "min": 3858, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": -0.383, "yy": -0.738}, {"y": 2013, "p": "Thomas Müller", "c": "Bayern", "pos": "Attack", "vs": 0.43, "rk": 17, "g": 24, "a": 15, "min": 3760, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": 1.353, "yy": -0.272}, {"y": 2013, "p": "Luis Suárez", "c": "Liverpool", "pos": "Attack", "vs": 0.39, "rk": 19, "g": 27, "a": 10, "min": 2930, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.837, "yy": -0.657}, {"y": 2013, "p": "Edinson Cavani", "c": "Napoli", "pos": "Attack", "vs": 0.36, "rk": 20, "g": 39, "a": 4, "min": 3725, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.568, "yy": 2.047}, {"y": 2013, "p": "Thiago Silva", "c": "PSG", "pos": "Defender", "vs": 0.24, "rk": 21, "g": 1, "a": 0, "min": 2636, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -3.391, "yy": 0.255}, {"y": 2013, "p": "Eden Hazard", "c": "Chelsea", "pos": "Attack", "vs": 0.16, "rk": 22, "g": 14, "a": 15, "min": 4146, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.054, "yy": -1.046}, {"y": 2013, "p": "Manuel Neuer", "c": "Bayern", "pos": "Goalkeeper", "vs": 0.08, "rk": 23, "g": 0, "a": 0, "min": 4710, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": -3.22, "yy": 1.225}, {"y": 2014, "p": "Cristiano Ronaldo", "c": "Real Madrid", "pos": "Attack", "vs": 37.66, "rk": 1, "g": 54, "a": 14, "min": 3925, "t": "Pure scorers", "ucl": 1, "lg": 0, "intl": 0, "tm": 4, "w": true, "x": 4.382, "yy": 2.377}, {"y": 2014, "p": "Lionel Messi", "c": "Barcelona", "pos": "Attack", "vs": 15.76, "rk": 2, "g": 38, "a": 20, "min": 3832, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": 3.479, "yy": -0.629}, {"y": 2014, "p": "Manuel Neuer", "c": "Bayern", "pos": "Goalkeeper", "vs": 15.72, "rk": 3, "g": 0, "a": 0, "min": 4485, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 6, "w": false, "x": -3.272, "yy": 1.066}, {"y": 2014, "p": "Arjen Robben", "c": "Bayern", "pos": "Attack", "vs": 7.17, "rk": 4, "g": 13, "a": 9, "min": 2046, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -0.438, "yy": -1.061}, {"y": 2014, "p": "Thomas Müller", "c": "Bayern", "pos": "Attack", "vs": 5.42, "rk": 5, "g": 17, "a": 9, "min": 2332, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 6, "w": false, "x": 0.158, "yy": -0.955}, {"y": 2014, "p": "Philipp Lahm", "c": "Bayern", "pos": "Defender", "vs": 2.9, "rk": 6, "g": 3, "a": 8, "min": 3864, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 6, "w": false, "x": -1.62, "yy": -0.165}, {"y": 2014, "p": "Neymar", "c": "Barcelona", "pos": "Midfield", "vs": 2.21, "rk": 7, "g": 22, "a": 9, "min": 2574, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": 0.837, "yy": 0.301}, {"y": 2014, "p": "James Rodríguez", "c": "Monaco", "pos": "Midfield", "vs": 1.47, "rk": 8, "g": 13, "a": 15, "min": 3304, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.413, "yy": -2.228}, {"y": 2014, "p": "Toni Kroos", "c": "Bayern", "pos": "Midfield", "vs": 1.43, "rk": 9, "g": 3, "a": 12, "min": 3800, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 6, "w": false, "x": -1.023, "yy": -1.149}, {"y": 2014, "p": "Ángel Di María", "c": "Real Madrid", "pos": "Attack", "vs": 1.29, "rk": 10, "g": 11, "a": 24, "min": 3380, "t": "Complete attackers", "ucl": 1, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": 1.805, "yy": -3.874}, {"y": 2014, "p": "Diego Costa", "c": "Atlético", "pos": "Attack", "vs": 1.02, "rk": 11, "g": 31, "a": 3, "min": 3693, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 0.27, "yy": 2.332}, {"y": 2014, "p": "Gareth Bale", "c": "Real Madrid", "pos": "Attack", "vs": 1.0, "rk": 12, "g": 24, "a": 21, "min": 4058, "t": "Complete attackers", "ucl": 1, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": 2.584, "yy": -0.96}, {"y": 2014, "p": "Zlatan Ibrahimović", "c": "PSG", "pos": "Attack", "vs": 1.0, "rk": 13, "g": 32, "a": 12, "min": 2806, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 2.112, "yy": -0.231}, {"y": 2014, "p": "Yaya Touré", "c": "Man City", "pos": "Midfield", "vs": 0.86, "rk": 14, "g": 17, "a": 9, "min": 3646, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": -0.265, "yy": -0.149}, {"y": 2014, "p": "Mario Götze", "c": "Bayern", "pos": "Midfield", "vs": 0.84, "rk": 15, "g": 21, "a": 13, "min": 3415, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 6, "w": false, "x": 0.706, "yy": -0.504}, {"y": 2014, "p": "Karim Benzema", "c": "Real Madrid", "pos": "Attack", "vs": 0.75, "rk": 16, "g": 26, "a": 16, "min": 4124, "t": "Complete attackers", "ucl": 1, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": 1.821, "yy": 0.039}, {"y": 2014, "p": "Andrés Iniesta", "c": "Barcelona", "pos": "Midfield", "vs": 0.67, "rk": 17, "g": 3, "a": 13, "min": 3347, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -0.797, "yy": -1.673}, {"y": 2014, "p": "Bastian Schweinsteiger", "c": "Bayern", "pos": "Midfield", "vs": 0.57, "rk": 18, "g": 6, "a": 3, "min": 1592, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 6, "w": false, "x": -2.174, "yy": -0.777}, {"y": 2014, "p": "Javier Mascherano", "c": "Barcelona", "pos": "Midfield", "vs": 0.55, "rk": 19, "g": 0, "a": 0, "min": 3544, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -3.288, "yy": 0.777}, {"y": 2014, "p": "Thibaut Courtois", "c": "Atlético", "pos": "Goalkeeper", "vs": 0.51, "rk": 20, "g": 0, "a": 0, "min": 4554, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -3.272, "yy": 1.049}, {"y": 2014, "p": "Eden Hazard", "c": "Chelsea", "pos": "Attack", "vs": 0.47, "rk": 21, "g": 16, "a": 12, "min": 3947, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.257, "yy": -0.396}, {"y": 2014, "p": "Paul Pogba", "c": "Juventus", "pos": "Midfield", "vs": 0.4, "rk": 22, "g": 7, "a": 12, "min": 3991, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": -0.712, "yy": -1.158}, {"y": 2014, "p": "Sergio Ramos", "c": "Real Madrid", "pos": "Defender", "vs": 0.33, "rk": 23, "g": 7, "a": 2, "min": 4399, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": -2.01, "yy": 1.456}, {"y": 2015, "p": "Lionel Messi", "c": "Barcelona", "pos": "Attack", "vs": 41.33, "rk": 1, "g": 55, "a": 24, "min": 4795, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": true, "x": 5.223, "yy": 0.751}, {"y": 2015, "p": "Cristiano Ronaldo", "c": "Real Madrid", "pos": "Attack", "vs": 27.76, "rk": 2, "g": 53, "a": 23, "min": 4656, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": 5.63, "yy": 0.756}, {"y": 2015, "p": "Neymar", "c": "Barcelona", "pos": "Midfield", "vs": 7.86, "rk": 3, "g": 37, "a": 15, "min": 4424, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": 2.617, "yy": 0.77}, {"y": 2015, "p": "Robert Lewandowski", "c": "Bayern", "pos": "Attack", "vs": 4.17, "rk": 4, "g": 36, "a": 13, "min": 4154, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 2.338, "yy": 1.188}, {"y": 2015, "p": "Luis Suárez", "c": "Barcelona", "pos": "Attack", "vs": 3.38, "rk": 5, "g": 36, "a": 26, "min": 4844, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": 4.149, "yy": -0.601}, {"y": 2015, "p": "Thomas Müller", "c": "Bayern", "pos": "Attack", "vs": 2.21, "rk": 6, "g": 14, "a": 2, "min": 1190, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -1.246, "yy": 0.133}, {"y": 2015, "p": "Manuel Neuer", "c": "Bayern", "pos": "Goalkeeper", "vs": 1.97, "rk": 7, "g": 0, "a": 0, "min": 4636, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": -3.243, "yy": 1.135}, {"y": 2015, "p": "Eden Hazard", "c": "Chelsea", "pos": "Attack", "vs": 1.33, "rk": 8, "g": 13, "a": 12, "min": 4186, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": -0.086, "yy": -0.856}, {"y": 2015, "p": "Andrés Iniesta", "c": "Barcelona", "pos": "Midfield", "vs": 1.24, "rk": 9, "g": 3, "a": 6, "min": 2954, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": -2.291, "yy": -0.415}, {"y": 2015, "p": "Alexis Sánchez", "c": "Arsenal", "pos": "Attack", "vs": 1.18, "rk": 10, "g": 24, "a": 12, "min": 4322, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 1, "tm": 0, "w": false, "x": 0.631, "yy": 0.319}, {"y": 2015, "p": "Zlatan Ibrahimović", "c": "PSG", "pos": "Attack", "vs": 1.13, "rk": 11, "g": 23, "a": 12, "min": 2954, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 1.122, "yy": -0.432}, {"y": 2015, "p": "Yaya Touré", "c": "Man City", "pos": "Midfield", "vs": 0.89, "rk": 12, "g": 12, "a": 6, "min": 2978, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 1, "w": false, "x": -1.136, "yy": -0.246}, {"y": 2015, "p": "Sergio Agüero", "c": "Man City", "pos": "Attack", "vs": 0.86, "rk": 13, "g": 28, "a": 9, "min": 3015, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 1.14, "yy": 0.184}, {"y": 2015, "p": "Javier Mascherano", "c": "Barcelona", "pos": "Midfield", "vs": 0.79, "rk": 14, "g": 0, "a": 2, "min": 4436, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": -2.849, "yy": 1.105}, {"y": 2015, "p": "Paul Pogba", "c": "Juventus", "pos": "Midfield", "vs": 0.72, "rk": 15, "g": 11, "a": 11, "min": 3723, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -0.468, "yy": -0.217}, {"y": 2015, "p": "Gareth Bale", "c": "Real Madrid", "pos": "Attack", "vs": 0.65, "rk": 16, "g": 14, "a": 11, "min": 3360, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": -0.225, "yy": -1.037}, {"y": 2015, "p": "Arturo Vidal", "c": "Juventus", "pos": "Midfield", "vs": 0.58, "rk": 17, "g": 8, "a": 8, "min": 4058, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 1, "w": false, "x": -1.178, "yy": 0.089}, {"y": 2015, "p": "Kevin De Bruyne", "c": "VfL Wolfsburg", "pos": "Midfield", "vs": 0.47, "rk": 18, "g": 18, "a": 28, "min": 4384, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 2.35, "yy": -3.475}, {"y": 2015, "p": "James Rodríguez", "c": "Real Madrid", "pos": "Midfield", "vs": 0.45, "rk": 19, "g": 15, "a": 13, "min": 2448, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": 0.543, "yy": -1.822}, {"y": 2015, "p": "Karim Benzema", "c": "Real Madrid", "pos": "Attack", "vs": 0.4, "rk": 20, "g": 21, "a": 9, "min": 3182, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": 0.287, "yy": -0.123}, {"y": 2015, "p": "Toni Kroos", "c": "Real Madrid", "pos": "Midfield", "vs": 0.29, "rk": 21, "g": 2, "a": 11, "min": 4439, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": -1.35, "yy": -0.464}, {"y": 2015, "p": "Arjen Robben", "c": "Bayern", "pos": "Attack", "vs": 0.29, "rk": 22, "g": 3, "a": 0, "min": 505, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -3.213, "yy": -0.575}, {"y": 2015, "p": "Ivan Rakitić", "c": "Barcelona", "pos": "Midfield", "vs": 0.05, "rk": 23, "g": 8, "a": 10, "min": 3827, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": -0.748, "yy": -0.44}, {"y": 2016, "p": "Cristiano Ronaldo", "c": "Real Madrid", "pos": "Attack", "vs": 47.85, "rk": 1, "g": 45, "a": 17, "min": 3981, "t": "Complete attackers", "ucl": 1, "lg": 0, "intl": 1, "tm": 5, "w": true, "x": 4.321, "yy": 1.341}, {"y": 2016, "p": "Lionel Messi", "c": "Barcelona", "pos": "Attack", "vs": 20.3, "rk": 2, "g": 49, "a": 27, "min": 4373, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 5.34, "yy": -0.413}, {"y": 2016, "p": "Antoine Griezmann", "c": "Atlético", "pos": "Attack", "vs": 12.72, "rk": 3, "g": 32, "a": 8, "min": 4283, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 1.048, "yy": 1.716}, {"y": 2016, "p": "Luis Suárez", "c": "Barcelona", "pos": "Attack", "vs": 5.84, "rk": 4, "g": 58, "a": 26, "min": 4476, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 6.178, "yy": 0.083}, {"y": 2016, "p": "Neymar", "c": "Barcelona", "pos": "Midfield", "vs": 4.37, "rk": 5, "g": 28, "a": 28, "min": 4348, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 3.89, "yy": -1.603}, {"y": 2016, "p": "Gareth Bale", "c": "Real Madrid", "pos": "Attack", "vs": 3.85, "rk": 6, "g": 21, "a": 13, "min": 2994, "t": "Supporting attackers & mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 5, "w": false, "x": 1.139, "yy": -0.56}, {"y": 2016, "p": "Riyad Mahrez", "c": "Leicester City", "pos": "Attack", "vs": 1.28, "rk": 7, "g": 14, "a": 8, "min": 3390, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -0.599, "yy": -0.516}, {"y": 2016, "p": "Jamie Vardy", "c": "Leicester City", "pos": "Attack", "vs": 0.71, "rk": 8, "g": 16, "a": 9, "min": 3264, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -0.339, "yy": -0.668}, {"y": 2016, "p": "Gianluigi Buffon", "c": "Juventus", "pos": "Goalkeeper", "vs": 0.51, "rk": 9, "g": 0, "a": 0, "min": 3855, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -3.404, "yy": 0.609}, {"y": 2016, "p": "Pepe", "c": "Real Madrid", "pos": "Defender", "vs": 0.51, "rk": 9, "g": 2, "a": 2, "min": 3073, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 1, "tm": 5, "w": false, "x": -2.882, "yy": 0.123}, {"y": 2016, "p": "Pierre-Emerick Aubameyang", "c": "Dortmund", "pos": "Attack", "vs": 0.45, "rk": 11, "g": 29, "a": 9, "min": 3581, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.245, "yy": 0.614}, {"y": 2016, "p": "Rui Patrício", "c": "Sporting CP", "pos": "Goalkeeper", "vs": 0.39, "rk": 12, "g": 0, "a": 0, "min": 1080, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 0, "w": false, "x": -3.856, "yy": -0.735}, {"y": 2016, "p": "Zlatan Ibrahimović", "c": "PSG", "pos": "Attack", "vs": 0.32, "rk": 13, "g": 42, "a": 12, "min": 3708, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 2.718, "yy": 1.079}, {"y": 2016, "p": "Paul Pogba", "c": "Juventus", "pos": "Midfield", "vs": 0.26, "rk": 14, "g": 11, "a": 11, "min": 4045, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -0.468, "yy": -0.884}, {"y": 2016, "p": "Arturo Vidal", "c": "Bayern", "pos": "Midfield", "vs": 0.26, "rk": 14, "g": 7, "a": 9, "min": 3029, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 3, "w": false, "x": -1.133, "yy": -0.661}, {"y": 2016, "p": "Robert Lewandowski", "c": "Bayern", "pos": "Attack", "vs": 0.19, "rk": 16, "g": 37, "a": 6, "min": 4153, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 1.104, "yy": 2.329}, {"y": 2016, "p": "Toni Kroos", "c": "Real Madrid", "pos": "Midfield", "vs": 0.06, "rk": 17, "g": 2, "a": 15, "min": 3929, "t": "Supporting attackers & mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 5, "w": false, "x": -0.454, "yy": -1.925}, {"y": 2016, "p": "Luka Modrić", "c": "Real Madrid", "pos": "Midfield", "vs": 0.06, "rk": 17, "g": 4, "a": 3, "min": 3237, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 5, "w": false, "x": -2.435, "yy": 0.207}, {"y": 2016, "p": "Dimitri Payet", "c": "West Ham United", "pos": "Midfield", "vs": 0.06, "rk": 17, "g": 8, "a": 16, "min": 2729, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.087, "yy": -3.48}, {"y": 2016, "p": "Sergio Agüero", "c": "Man City", "pos": "Attack", "vs": 0.0, "rk": 20, "g": 33, "a": 3, "min": 3435, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 0.124, "yy": 2.191}, {"y": 2016, "p": "Kevin De Bruyne", "c": "Man City", "pos": "Midfield", "vs": 0.0, "rk": 20, "g": 9, "a": 12, "min": 2916, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -0.328, "yy": -1.826}, {"y": 2016, "p": "Paulo Dybala", "c": "Juventus", "pos": "Attack", "vs": 0.0, "rk": 20, "g": 22, "a": 7, "min": 3120, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -0.073, "yy": 0.177}, {"y": 2016, "p": "Diego Godín", "c": "Atlético", "pos": "Defender", "vs": 0.0, "rk": 20, "g": 1, "a": 1, "min": 3939, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": -3.029, "yy": 0.821}, {"y": 2016, "p": "Gonzalo Higuaín", "c": "Napoli", "pos": "Attack", "vs": 0.0, "rk": 20, "g": 36, "a": 1, "min": 3290, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.005, "yy": 2.54}, {"y": 2016, "p": "Andrés Iniesta", "c": "Barcelona", "pos": "Midfield", "vs": 0.0, "rk": 20, "g": 2, "a": 8, "min": 3268, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": -1.866, "yy": -0.866}, {"y": 2016, "p": "Koke", "c": "Atlético", "pos": "Midfield", "vs": 0.0, "rk": 20, "g": 5, "a": 18, "min": 4811, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 0.273, "yy": -1.65}, {"y": 2016, "p": "Hugo Lloris", "c": "Tottenham", "pos": "Goalkeeper", "vs": 0.0, "rk": 20, "g": 0, "a": 0, "min": 3995, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -3.463, "yy": 0.305}, {"y": 2016, "p": "Thomas Müller", "c": "Bayern", "pos": "Attack", "vs": 0.0, "rk": 20, "g": 21, "a": 17, "min": 3605, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 1.536, "yy": -0.728}, {"y": 2016, "p": "Manuel Neuer", "c": "Bayern", "pos": "Goalkeeper", "vs": 0.0, "rk": 20, "g": 0, "a": 0, "min": 4521, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": -3.276, "yy": 1.037}, {"y": 2016, "p": "Sergio Ramos", "c": "Real Madrid", "pos": "Defender", "vs": 0.0, "rk": 20, "g": 6, "a": 3, "min": 3099, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 5, "w": false, "x": -2.175, "yy": 0.432}, {"y": 2017, "p": "Cristiano Ronaldo", "c": "Real Madrid", "pos": "Attack", "vs": 33.59, "rk": 1, "g": 42, "a": 9, "min": 4109, "t": "Pure scorers", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": true, "x": 2.515, "yy": 2.588}, {"y": 2017, "p": "Lionel Messi", "c": "Barcelona", "pos": "Attack", "vs": 23.79, "rk": 2, "g": 56, "a": 19, "min": 4958, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 4.581, "yy": 1.53}, {"y": 2017, "p": "Neymar", "c": "Barcelona", "pos": "Midfield", "vs": 12.82, "rk": 3, "g": 25, "a": 24, "min": 4059, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 3.232, "yy": -1.298}, {"y": 2017, "p": "Gianluigi Buffon", "c": "Juventus", "pos": "Goalkeeper", "vs": 7.85, "rk": 4, "g": 0, "a": 0, "min": 3900, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -3.329, "yy": 0.936}, {"y": 2017, "p": "Luka Modrić", "c": "Real Madrid", "pos": "Midfield", "vs": 2.98, "rk": 5, "g": 0, "a": 6, "min": 3812, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -2.367, "yy": 0.046}, {"y": 2017, "p": "Sergio Ramos", "c": "Real Madrid", "pos": "Defender", "vs": 2.52, "rk": 6, "g": 8, "a": 3, "min": 4498, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -1.858, "yy": 1.471}, {"y": 2017, "p": "Kylian Mbappé", "c": "Monaco", "pos": "Attack", "vs": 1.7, "rk": 7, "g": 24, "a": 13, "min": 2866, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 1.793, "yy": -0.45}, {"y": 2017, "p": "N'Golo Kanté", "c": "Chelsea", "pos": "Midfield", "vs": 1.67, "rk": 8, "g": 2, "a": 1, "min": 3409, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -3.121, "yy": 0.066}, {"y": 2017, "p": "Robert Lewandowski", "c": "Bayern", "pos": "Attack", "vs": 1.6, "rk": 9, "g": 45, "a": 7, "min": 4200, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 1.922, "yy": 2.684}, {"y": 2017, "p": "Harry Kane", "c": "Tottenham", "pos": "Attack", "vs": 1.28, "rk": 10, "g": 46, "a": 8, "min": 3687, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 2.358, "yy": 1.936}, {"y": 2017, "p": "Edinson Cavani", "c": "PSG", "pos": "Attack", "vs": 1.14, "rk": 11, "g": 44, "a": 6, "min": 3930, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.99, "yy": 2.554}, {"y": 2017, "p": "Isco", "c": "Real Madrid", "pos": "Midfield", "vs": 0.99, "rk": 12, "g": 13, "a": 11, "min": 2892, "t": "Supporting attackers & mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -0.173, "yy": -1.359}, {"y": 2017, "p": "Luis Suárez", "c": "Barcelona", "pos": "Attack", "vs": 0.96, "rk": 13, "g": 29, "a": 17, "min": 4374, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 2.004, "yy": -0.065}, {"y": 2017, "p": "Kevin De Bruyne", "c": "Man City", "pos": "Midfield", "vs": 0.89, "rk": 14, "g": 7, "a": 22, "min": 4058, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.273, "yy": -3.061}, {"y": 2017, "p": "Paulo Dybala", "c": "Juventus", "pos": "Attack", "vs": 0.82, "rk": 15, "g": 28, "a": 9, "min": 3788, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 0.604, "yy": 0.665}, {"y": 2017, "p": "Marcelo", "c": "Real Madrid", "pos": "Defender", "vs": 0.75, "rk": 16, "g": 3, "a": 13, "min": 3941, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -0.877, "yy": -1.227}, {"y": 2017, "p": "Toni Kroos", "c": "Real Madrid", "pos": "Midfield", "vs": 0.71, "rk": 17, "g": 4, "a": 12, "min": 4067, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -0.988, "yy": -0.785}, {"y": 2017, "p": "Antoine Griezmann", "c": "Atlético", "pos": "Attack", "vs": 0.6, "rk": 18, "g": 23, "a": 10, "min": 4567, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 0.532, "yy": 1.137}, {"y": 2017, "p": "Eden Hazard", "c": "Chelsea", "pos": "Attack", "vs": 0.57, "rk": 19, "g": 15, "a": 7, "min": 3135, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -0.822, "yy": -0.289}, {"y": 2017, "p": "David de Gea", "c": "Man United", "pos": "Goalkeeper", "vs": 0.53, "rk": 20, "g": 0, "a": 0, "min": 3780, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -3.46, "yy": 0.322}, {"y": 2017, "p": "Pierre-Emerick Aubameyang", "c": "Dortmund", "pos": "Attack", "vs": 0.5, "rk": 21, "g": 45, "a": 4, "min": 4151, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.304, "yy": 2.921}, {"y": 2017, "p": "Leonardo Bonucci", "c": "Juventus", "pos": "Defender", "vs": 0.5, "rk": 21, "g": 4, "a": 2, "min": 3926, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -2.664, "yy": 0.776}, {"y": 2017, "p": "Sadio Mané", "c": "Liverpool", "pos": "Attack", "vs": 0.36, "rk": 23, "g": 12, "a": 6, "min": 2134, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -1.105, "yy": -0.758}, {"y": 2017, "p": "Radamel Falcao", "c": "Monaco", "pos": "Attack", "vs": 0.32, "rk": 24, "g": 38, "a": 6, "min": 3397, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 1.489, "yy": 1.996}, {"y": 2017, "p": "Karim Benzema", "c": "Real Madrid", "pos": "Attack", "vs": 0.25, "rk": 25, "g": 17, "a": 9, "min": 3187, "t": "Supporting attackers & mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -0.242, "yy": -0.197}, {"y": 2017, "p": "Jan Oblak", "c": "Atlético", "pos": "Goalkeeper", "vs": 0.14, "rk": 26, "g": 0, "a": 0, "min": 3731, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -3.383, "yy": 0.782}, {"y": 2017, "p": "Mats Hummels", "c": "Bayern", "pos": "Defender", "vs": 0.11, "rk": 27, "g": 5, "a": 2, "min": 3477, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -2.636, "yy": 0.295}, {"y": 2017, "p": "Edin Džeko", "c": "Roma", "pos": "Attack", "vs": 0.07, "rk": 28, "g": 39, "a": 12, "min": 4188, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.759, "yy": 0.672}, {"y": 2017, "p": "Philippe Coutinho", "c": "Liverpool", "pos": "Midfield", "vs": 0.0, "rk": 29, "g": 13, "a": 7, "min": 2209, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -0.758, "yy": -0.805}, {"y": 2017, "p": "Dries Mertens", "c": "Napoli", "pos": "Attack", "vs": 0.0, "rk": 29, "g": 40, "a": 16, "min": 3707, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 3.104, "yy": 0.335}, {"y": 2018, "p": "Luka Modrić", "c": "Real Madrid", "pos": "Midfield", "vs": 26.15, "rk": 1, "g": 2, "a": 9, "min": 3222, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 7, "w": true, "x": -1.569, "yy": -1.136}, {"y": 2018, "p": "Cristiano Ronaldo", "c": "Real Madrid", "pos": "Attack", "vs": 16.53, "rk": 2, "g": 44, "a": 11, "min": 3856, "t": "Pure scorers", "ucl": 1, "lg": 0, "intl": 0, "tm": 7, "w": false, "x": 2.977, "yy": 1.981}, {"y": 2018, "p": "Antoine Griezmann", "c": "Atlético", "pos": "Attack", "vs": 14.37, "rk": 3, "g": 30, "a": 15, "min": 4025, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 1, "tm": 2, "w": false, "x": 1.476, "yy": -0.213}, {"y": 2018, "p": "Kylian Mbappé", "c": "PSG", "pos": "Attack", "vs": 12.05, "rk": 4, "g": 25, "a": 9, "min": 2606, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 1, "tm": 2, "w": false, "x": 1.013, "yy": 0.023}, {"y": 2018, "p": "Lionel Messi", "c": "Barcelona", "pos": "Attack", "vs": 9.72, "rk": 5, "g": 41, "a": 22, "min": 3989, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 3.945, "yy": -0.616}, {"y": 2018, "p": "Mohamed Salah", "c": "Liverpool", "pos": "Attack", "vs": 6.53, "rk": 6, "g": 42, "a": 16, "min": 4042, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 3.58, "yy": 0.885}, {"y": 2018, "p": "Raphaël Varane", "c": "Real Madrid", "pos": "Defender", "vs": 4.2, "rk": 7, "g": 0, "a": 3, "min": 3861, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 1, "tm": 7, "w": false, "x": -2.805, "yy": 0.274}, {"y": 2018, "p": "Eden Hazard", "c": "Chelsea", "pos": "Attack", "vs": 4.13, "rk": 8, "g": 20, "a": 11, "min": 3469, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 0.252, "yy": -0.295}, {"y": 2018, "p": "Kevin De Bruyne", "c": "Man City", "pos": "Midfield", "vs": 1.01, "rk": 9, "g": 8, "a": 13, "min": 2919, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -0.242, "yy": -1.997}, {"y": 2018, "p": "Harry Kane", "c": "Tottenham", "pos": "Attack", "vs": 0.87, "rk": 10, "g": 35, "a": 4, "min": 4071, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 0.489, "yy": 2.266}, {"y": 2018, "p": "N'Golo Kanté", "c": "Chelsea", "pos": "Midfield", "vs": 0.83, "rk": 11, "g": 1, "a": 3, "min": 4127, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 2, "w": false, "x": -2.858, "yy": -0.012}, {"y": 2018, "p": "Neymar", "c": "PSG", "pos": "Midfield", "vs": 0.66, "rk": 12, "g": 25, "a": 15, "min": 2428, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 2.376, "yy": -1.526}, {"y": 2018, "p": "Luis Suárez", "c": "Barcelona", "pos": "Attack", "vs": 0.59, "rk": 13, "g": 35, "a": 23, "min": 4475, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 3.505, "yy": -0.678}, {"y": 2018, "p": "Thibaut Courtois", "c": "Chelsea", "pos": "Goalkeeper", "vs": 0.42, "rk": 14, "g": 0, "a": 0, "min": 3420, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": -3.5, "yy": 0.208}, {"y": 2018, "p": "Paul Pogba", "c": "Man United", "pos": "Midfield", "vs": 0.31, "rk": 15, "g": 9, "a": 14, "min": 3450, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 0, "w": false, "x": 0.018, "yy": -1.707}, {"y": 2018, "p": "Sergio Agüero", "c": "Man City", "pos": "Attack", "vs": 0.24, "rk": 16, "g": 28, "a": 6, "min": 2851, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 0.428, "yy": 0.802}, {"y": 2018, "p": "Gareth Bale", "c": "Real Madrid", "pos": "Attack", "vs": 0.21, "rk": 17, "g": 22, "a": 8, "min": 2571, "t": "Supporting attackers & mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 7, "w": false, "x": 0.208, "yy": -0.104}, {"y": 2018, "p": "Karim Benzema", "c": "Real Madrid", "pos": "Attack", "vs": 0.21, "rk": 17, "g": 17, "a": 10, "min": 3662, "t": "Supporting attackers & mids", "ucl": 1, "lg": 0, "intl": 1, "tm": 7, "w": false, "x": 0.097, "yy": -0.446}, {"y": 2018, "p": "Roberto Firmino", "c": "Liverpool", "pos": "Attack", "vs": 0.14, "rk": 19, "g": 24, "a": 15, "min": 4006, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 1.793, "yy": 0.395}, {"y": 2018, "p": "Ivan Rakitić", "c": "Barcelona", "pos": "Midfield", "vs": 0.14, "rk": 19, "g": 6, "a": 6, "min": 4229, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -1.732, "yy": 0.237}, {"y": 2018, "p": "Sergio Ramos", "c": "Real Madrid", "pos": "Defender", "vs": 0.14, "rk": 19, "g": 7, "a": 0, "min": 3626, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 7, "w": false, "x": -2.674, "yy": 1.312}, {"y": 2018, "p": "Edinson Cavani", "c": "PSG", "pos": "Attack", "vs": 0.1, "rk": 22, "g": 26, "a": 9, "min": 2888, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 0.969, "yy": 0.297}, {"y": 2018, "p": "Sadio Mané", "c": "Liverpool", "pos": "Attack", "vs": 0.1, "rk": 22, "g": 24, "a": 8, "min": 3846, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 0.768, "yy": 1.098}, {"y": 2018, "p": "Marcelo", "c": "Real Madrid", "pos": "Defender", "vs": 0.1, "rk": 22, "g": 7, "a": 10, "min": 3615, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 7, "w": false, "x": -0.671, "yy": -0.243}, {"y": 2018, "p": "Alisson", "c": "Roma", "pos": "Goalkeeper", "vs": 0.07, "rk": 25, "g": 0, "a": 1, "min": 4320, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -3.143, "yy": 0.723}, {"y": 2018, "p": "Mario Mandžukić", "c": "Juventus", "pos": "Attack", "vs": 0.07, "rk": 25, "g": 10, "a": 4, "min": 2831, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": -1.808, "yy": -0.1}, {"y": 2018, "p": "Jan Oblak", "c": "Atlético", "pos": "Goalkeeper", "vs": 0.07, "rk": 25, "g": 0, "a": 0, "min": 4440, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": -3.359, "yy": 0.621}, {"y": 2018, "p": "Diego Godín", "c": "Atlético", "pos": "Defender", "vs": 0.03, "rk": 28, "g": 2, "a": 1, "min": 4056, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": -3.138, "yy": 0.426}, {"y": 2018, "p": "Isco", "c": "Real Madrid", "pos": "Midfield", "vs": 0.0, "rk": 29, "g": 7, "a": 7, "min": 2551, "t": "Supporting attackers & mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 7, "w": false, "x": -1.409, "yy": -0.868}, {"y": 2018, "p": "Hugo Lloris", "c": "Tottenham", "pos": "Goalkeeper", "vs": 0.0, "rk": 29, "g": 0, "a": 0, "min": 3409, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 1, "w": false, "x": -3.468, "yy": 0.338}, {"y": 2019, "p": "Lionel Messi", "c": "Barcelona", "pos": "Attack", "vs": 24.36, "rk": 1, "g": 44, "a": 20, "min": 3634, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": true, "x": 4.289, "yy": 0.111}, {"y": 2019, "p": "Virgil van Dijk", "c": "Liverpool", "pos": "Defender", "vs": 24.11, "rk": 2, "g": 7, "a": 4, "min": 4710, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 6, "w": false, "x": -1.936, "yy": 1.053}, {"y": 2019, "p": "Cristiano Ronaldo", "c": "Juventus", "pos": "Attack", "vs": 16.9, "rk": 3, "g": 27, "a": 7, "min": 3617, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 0.645, "yy": 1.349}, {"y": 2019, "p": "Sadio Mané", "c": "Liverpool", "pos": "Attack", "vs": 12.32, "rk": 4, "g": 28, "a": 8, "min": 4339, "t": "Pure scorers", "ucl": 1, "lg": 0, "intl": 0, "tm": 6, "w": false, "x": 0.723, "yy": 1.7}, {"y": 2019, "p": "Mohamed Salah", "c": "Liverpool", "pos": "Attack", "vs": 6.32, "rk": 5, "g": 28, "a": 12, "min": 4511, "t": "Pure scorers", "ucl": 1, "lg": 0, "intl": 0, "tm": 6, "w": false, "x": 1.493, "yy": 0.954}, {"y": 2019, "p": "Kylian Mbappé", "c": "PSG", "pos": "Attack", "vs": 3.16, "rk": 6, "g": 33, "a": 14, "min": 2762, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 2.738, "yy": -0.104}, {"y": 2019, "p": "Alisson", "c": "Liverpool", "pos": "Goalkeeper", "vs": 2.38, "rk": 7, "g": 0, "a": 0, "min": 3819, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 1, "tm": 6, "w": false, "x": -3.375, "yy": 0.765}, {"y": 2019, "p": "Robert Lewandowski", "c": "Bayern", "pos": "Attack", "vs": 1.56, "rk": 8, "g": 48, "a": 9, "min": 4321, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 2.474, "yy": 2.415}, {"y": 2019, "p": "Bernardo Silva", "c": "Man City", "pos": "Midfield", "vs": 1.46, "rk": 9, "g": 12, "a": 14, "min": 3589, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": 0.012, "yy": -1.361}, {"y": 2019, "p": "Riyad Mahrez", "c": "Man City", "pos": "Attack", "vs": 1.17, "rk": 10, "g": 9, "a": 16, "min": 2224, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 4, "w": false, "x": 0.738, "yy": -2.819}, {"y": 2019, "p": "Frenkie de Jong", "c": "Ajax", "pos": "Midfield", "vs": 1.1, "rk": 11, "g": 4, "a": 5, "min": 4141, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": -2.074, "yy": 0.192}, {"y": 2019, "p": "Raheem Sterling", "c": "Man City", "pos": "Attack", "vs": 1.07, "rk": 12, "g": 33, "a": 17, "min": 4091, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": 2.753, "yy": 0.453}, {"y": 2019, "p": "Eden Hazard", "c": "Chelsea", "pos": "Attack", "vs": 0.89, "rk": 13, "g": 13, "a": 17, "min": 3407, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.573, "yy": -2.564}, {"y": 2019, "p": "Kevin De Bruyne", "c": "Man City", "pos": "Midfield", "vs": 0.5, "rk": 14, "g": 6, "a": 19, "min": 2244, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": 0.698, "yy": -3.991}, {"y": 2019, "p": "Matthijs de Ligt", "c": "Ajax", "pos": "Defender", "vs": 0.46, "rk": 15, "g": 5, "a": 3, "min": 4192, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": -2.332, "yy": 0.816}, {"y": 2019, "p": "Sergio Agüero", "c": "Man City", "pos": "Attack", "vs": 0.43, "rk": 16, "g": 32, "a": 9, "min": 2949, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": 1.496, "yy": 0.675}, {"y": 2019, "p": "Roberto Firmino", "c": "Liverpool", "pos": "Attack", "vs": 0.39, "rk": 17, "g": 15, "a": 14, "min": 3690, "t": "Supporting attackers & mids", "ucl": 1, "lg": 0, "intl": 1, "tm": 6, "w": false, "x": 0.516, "yy": -0.674}, {"y": 2019, "p": "Antoine Griezmann", "c": "Atlético", "pos": "Attack", "vs": 0.32, "rk": 18, "g": 21, "a": 10, "min": 3867, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.357, "yy": 0.087}, {"y": 2019, "p": "Trent Alexander-Arnold", "c": "Liverpool", "pos": "Defender", "vs": 0.28, "rk": 19, "g": 2, "a": 18, "min": 3577, "t": "Supporting attackers & mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 6, "w": false, "x": 0.103, "yy": -2.562}, {"y": 2019, "p": "Pierre-Emerick Aubameyang", "c": "Arsenal", "pos": "Attack", "vs": 0.18, "rk": 20, "g": 30, "a": 6, "min": 3920, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -0.189, "yy": 0.835}, {"y": 2019, "p": "Dušan Tadić", "c": "Ajax", "pos": "Attack", "vs": 0.18, "rk": 20, "g": 38, "a": 27, "min": 4840, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 4.559, "yy": -0.915}, {"y": 2019, "p": "Son Heung-min", "c": "Tottenham", "pos": "Attack", "vs": 0.14, "rk": 22, "g": 22, "a": 12, "min": 3346, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 1.032, "yy": -0.275}, {"y": 2019, "p": "Hugo Lloris", "c": "Tottenham", "pos": "Goalkeeper", "vs": 0.11, "rk": 23, "g": 0, "a": 0, "min": 3968, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -3.364, "yy": 0.803}, {"y": 2019, "p": "Kalidou Koulibaly", "c": "Napoli", "pos": "Defender", "vs": 0.07, "rk": 24, "g": 2, "a": 1, "min": 4078, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -2.912, "yy": 0.687}, {"y": 2019, "p": "Marc-André ter Stegen", "c": "Barcelona", "pos": "Goalkeeper", "vs": 0.07, "rk": 24, "g": 0, "a": 1, "min": 4320, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -3.143, "yy": 0.723}, {"y": 2019, "p": "Karim Benzema", "c": "Real Madrid", "pos": "Attack", "vs": 0.04, "rk": 26, "g": 30, "a": 14, "min": 4210, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.575, "yy": 0.226}, {"y": 2019, "p": "Georginio Wijnaldum", "c": "Liverpool", "pos": "Midfield", "vs": 0.04, "rk": 26, "g": 5, "a": 0, "min": 3692, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 6, "w": false, "x": -2.855, "yy": 0.994}, {"y": 2019, "p": "João Félix", "c": "Benfica", "pos": "Attack", "vs": 0.0, "rk": 28, "g": 20, "a": 11, "min": 3237, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 0.268, "yy": -0.973}, {"y": 2019, "p": "Marquinhos", "c": "PSG", "pos": "Defender", "vs": 0.0, "rk": 28, "g": 4, "a": 1, "min": 3272, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 1, "w": false, "x": -2.834, "yy": 0.514}, {"y": 2019, "p": "Donny van de Beek", "c": "Ajax", "pos": "Midfield", "vs": 0.0, "rk": 28, "g": 17, "a": 18, "min": 4182, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 1.236, "yy": -1.178}, {"y": 2021, "p": "Lionel Messi", "c": "Barcelona", "pos": "Attack", "vs": 22.54, "rk": 1, "g": 38, "a": 10, "min": 4068, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 1, "tm": 1, "w": true, "x": 1.869, "yy": 1.245}, {"y": 2021, "p": "Robert Lewandowski", "c": "Bayern", "pos": "Attack", "vs": 21.32, "rk": 2, "g": 57, "a": 6, "min": 3904, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 2.98, "yy": 3.266}, {"y": 2021, "p": "Jorginho", "c": "Chelsea", "pos": "Midfield", "vs": 16.91, "rk": 3, "g": 8, "a": 2, "min": 3583, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 1, "tm": 3, "w": false, "x": -2.107, "yy": 1.135}, {"y": 2021, "p": "Karim Benzema", "c": "Real Madrid", "pos": "Attack", "vs": 8.79, "rk": 4, "g": 11, "a": 8, "min": 1159, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 0.23, "yy": -2.363}, {"y": 2021, "p": "N'Golo Kanté", "c": "Chelsea", "pos": "Midfield", "vs": 6.84, "rk": 5, "g": 1, "a": 3, "min": 2851, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -2.793, "yy": -0.22}, {"y": 2021, "p": "Cristiano Ronaldo", "c": "Juventus", "pos": "Attack", "vs": 6.54, "rk": 6, "g": 40, "a": 5, "min": 4407, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 1.279, "yy": 2.846}, {"y": 2021, "p": "Mohamed Salah", "c": "Liverpool", "pos": "Attack", "vs": 4.45, "rk": 7, "g": 38, "a": 13, "min": 4447, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 2.564, "yy": 0.98}, {"y": 2021, "p": "Kevin De Bruyne", "c": "Man City", "pos": "Midfield", "vs": 2.68, "rk": 8, "g": 11, "a": 14, "min": 2898, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": 0.357, "yy": -1.667}, {"y": 2021, "p": "Kylian Mbappé", "c": "PSG", "pos": "Attack", "vs": 2.13, "rk": 9, "g": 34, "a": 12, "min": 3962, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 2.297, "yy": 1.423}, {"y": 2021, "p": "Gianluigi Donnarumma", "c": "Milan", "pos": "Goalkeeper", "vs": 1.32, "rk": 10, "g": 0, "a": 0, "min": 4140, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 1, "w": false, "x": -3.441, "yy": 0.275}, {"y": 2021, "p": "Erling Haaland", "c": "Dortmund", "pos": "Attack", "vs": 1.21, "rk": 11, "g": 46, "a": 13, "min": 3746, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 3.226, "yy": 1.238}, {"y": 2021, "p": "Romelu Lukaku", "c": "Inter", "pos": "Attack", "vs": 0.96, "rk": 12, "g": 27, "a": 11, "min": 3780, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 1.066, "yy": 0.055}, {"y": 2021, "p": "Giorgio Chiellini", "c": "Juventus", "pos": "Defender", "vs": 0.96, "rk": 12, "g": 0, "a": 2, "min": 2191, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 2, "w": false, "x": -3.304, "yy": -0.783}, {"y": 2021, "p": "Leonardo Bonucci", "c": "Juventus", "pos": "Defender", "vs": 0.66, "rk": 14, "g": 2, "a": 0, "min": 3324, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 2, "w": false, "x": -3.294, "yy": 0.476}, {"y": 2021, "p": "Raheem Sterling", "c": "Man City", "pos": "Attack", "vs": 0.37, "rk": 15, "g": 10, "a": 9, "min": 3199, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": -0.856, "yy": -0.788}, {"y": 2021, "p": "Neymar", "c": "PSG", "pos": "Midfield", "vs": 0.33, "rk": 16, "g": 15, "a": 9, "min": 2476, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 0.174, "yy": -0.368}, {"y": 2021, "p": "Luis Suárez", "c": "Atlético", "pos": "Attack", "vs": 0.29, "rk": 17, "g": 24, "a": 3, "min": 3410, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": -0.594, "yy": 1.44}, {"y": 2021, "p": "Simon Kjær", "c": "Milan", "pos": "Defender", "vs": 0.29, "rk": 17, "g": 1, "a": 2, "min": 3066, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -3.112, "yy": -0.435}, {"y": 2021, "p": "Mason Mount", "c": "Chelsea", "pos": "Midfield", "vs": 0.26, "rk": 19, "g": 11, "a": 8, "min": 4213, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -0.877, "yy": 0.2}, {"y": 2021, "p": "Riyad Mahrez", "c": "Man City", "pos": "Attack", "vs": 0.26, "rk": 19, "g": 17, "a": 9, "min": 3092, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": 0.123, "yy": 0.081}, {"y": 2021, "p": "Bruno Fernandes", "c": "Man United", "pos": "Midfield", "vs": 0.22, "rk": 21, "g": 28, "a": 20, "min": 4982, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 2.143, "yy": -0.431}, {"y": 2021, "p": "Lautaro Martínez", "c": "Inter", "pos": "Attack", "vs": 0.22, "rk": 21, "g": 21, "a": 11, "min": 3555, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 2, "w": false, "x": 0.535, "yy": -0.4}, {"y": 2021, "p": "Harry Kane", "c": "Tottenham", "pos": "Attack", "vs": 0.15, "rk": 23, "g": 25, "a": 9, "min": 3741, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.009, "yy": -0.144}, {"y": 2021, "p": "Pedri", "c": "Barcelona", "pos": "Midfield", "vs": 0.11, "rk": 24, "g": 3, "a": 6, "min": 3468, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -2.239, "yy": -0.49}, {"y": 2021, "p": "Phil Foden", "c": "Man City", "pos": "Midfield", "vs": 0.07, "rk": 25, "g": 15, "a": 9, "min": 3087, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": -0.231, "yy": -0.084}, {"y": 2021, "p": "Gerard Moreno", "c": "Villarreal CF", "pos": "Attack", "vs": 0.04, "rk": 26, "g": 30, "a": 11, "min": 3835, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.676, "yy": 0.218}, {"y": 2021, "p": "Nicolò Barella", "c": "Inter", "pos": "Midfield", "vs": 0.04, "rk": 26, "g": 4, "a": 16, "min": 4363, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 2, "w": false, "x": -0.392, "yy": -1.85}, {"y": 2021, "p": "Rúben Dias", "c": "Man City", "pos": "Defender", "vs": 0.04, "rk": 26, "g": 1, "a": 2, "min": 4710, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": -2.748, "yy": 1.027}, {"y": 2021, "p": "Luka Modrić", "c": "Real Madrid", "pos": "Midfield", "vs": 0.0, "rk": 29, "g": 0, "a": 3, "min": 724, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -2.746, "yy": -2.359}, {"y": 2021, "p": "Cesar Azpilicueta", "c": "Chelsea", "pos": "Defender", "vs": 0.0, "rk": 29, "g": 1, "a": 5, "min": 3909, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -2.353, "yy": 0.213}, {"y": 2022, "p": "Karim Benzema", "c": "Real Madrid", "pos": "Attack", "vs": 36.9, "rk": 1, "g": 44, "a": 15, "min": 3919, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 4, "w": true, "x": 3.797, "yy": 1.187}, {"y": 2022, "p": "Sadio Mané", "c": "Liverpool", "pos": "Attack", "vs": 12.97, "rk": 2, "g": 24, "a": 5, "min": 3948, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 1, "tm": 4, "w": false, "x": -0.17, "yy": 1.479}, {"y": 2022, "p": "Kevin De Bruyne", "c": "Man City", "pos": "Midfield", "vs": 11.76, "rk": 3, "g": 18, "a": 14, "min": 3238, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": 0.719, "yy": -0.834}, {"y": 2022, "p": "Robert Lewandowski", "c": "Bayern", "pos": "Attack", "vs": 11.42, "rk": 4, "g": 50, "a": 7, "min": 4006, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 2.856, "yy": 3.199}, {"y": 2022, "p": "Mohamed Salah", "c": "Liverpool", "pos": "Attack", "vs": 7.8, "rk": 5, "g": 32, "a": 17, "min": 3984, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": 2.766, "yy": -0.166}, {"y": 2022, "p": "Kylian Mbappé", "c": "PSG", "pos": "Attack", "vs": 5.71, "rk": 6, "g": 34, "a": 25, "min": 3706, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 4.567, "yy": -1.571}, {"y": 2022, "p": "Thibaut Courtois", "c": "Real Madrid", "pos": "Goalkeeper", "vs": 5.51, "rk": 7, "g": 0, "a": 0, "min": 4770, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": -3.213, "yy": 1.274}, {"y": 2022, "p": "Vinícius Júnior", "c": "Real Madrid", "pos": "Attack", "vs": 4.1, "rk": 8, "g": 22, "a": 20, "min": 4275, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": 2.361, "yy": -0.588}, {"y": 2022, "p": "Luka Modrić", "c": "Real Madrid", "pos": "Midfield", "vs": 1.34, "rk": 9, "g": 3, "a": 12, "min": 3435, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": -0.871, "yy": -1.199}, {"y": 2022, "p": "Erling Haaland", "c": "Dortmund", "pos": "Attack", "vs": 1.21, "rk": 10, "g": 29, "a": 8, "min": 2478, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.997, "yy": -0.062}, {"y": 2022, "p": "Son Heung-min", "c": "Tottenham", "pos": "Attack", "vs": 0.34, "rk": 11, "g": 23, "a": 9, "min": 3228, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 0.274, "yy": -0.53}, {"y": 2022, "p": "Riyad Mahrez", "c": "Man City", "pos": "Attack", "vs": 0.27, "rk": 12, "g": 22, "a": 8, "min": 2828, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": 0.354, "yy": 0.47}, {"y": 2022, "p": "Sébastien Haller", "c": "Ajax", "pos": "Attack", "vs": 0.13, "rk": 13, "g": 34, "a": 9, "min": 3494, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 1.815, "yy": 1.252}, {"y": 2022, "p": "Fabinho", "c": "Liverpool", "pos": "Midfield", "vs": 0.13, "rk": 14, "g": 8, "a": 1, "min": 3499, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": -2.47, "yy": 0.968}, {"y": 2022, "p": "Rafael Leão", "c": "Milan", "pos": "Attack", "vs": 0.13, "rk": 14, "g": 14, "a": 12, "min": 3202, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -0.026, "yy": -1.451}, {"y": 2022, "p": "Virgil van Dijk", "c": "Liverpool", "pos": "Defender", "vs": 0.07, "rk": 16, "g": 3, "a": 5, "min": 4411, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": -2.164, "yy": 0.194}, {"y": 2022, "p": "Casemiro", "c": "Real Madrid", "pos": "Midfield", "vs": 0.07, "rk": 17, "g": 1, "a": 4, "min": 3928, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": -2.431, "yy": 0.19}, {"y": 2022, "p": "Luis Díaz", "c": "Porto", "pos": "Attack", "vs": 0.07, "rk": 17, "g": 22, "a": 10, "min": 3761, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 0.519, "yy": 0.341}, {"y": 2022, "p": "Dušan Vlahović", "c": "Fiorentina", "pos": "Attack", "vs": 0.07, "rk": 17, "g": 29, "a": 6, "min": 3680, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.056, "yy": 0.873}, {"y": 2022, "p": "Cristiano Ronaldo", "c": "Man United", "pos": "Attack", "vs": 0.0, "rk": 20, "g": 24, "a": 3, "min": 3221, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -0.318, "yy": 1.548}, {"y": 2022, "p": "Harry Kane", "c": "Tottenham", "pos": "Attack", "vs": 0.0, "rk": 20, "g": 22, "a": 9, "min": 3535, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -0.034, "yy": -0.564}, {"y": 2022, "p": "Trent Alexander-Arnold", "c": "Liverpool", "pos": "Defender", "vs": 0.0, "rk": 20, "g": 3, "a": 17, "min": 4023, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 4, "w": false, "x": -0.159, "yy": -2.073}, {"y": 2022, "p": "Phil Foden", "c": "Man City", "pos": "Midfield", "vs": 0.0, "rk": 20, "g": 13, "a": 9, "min": 3108, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": -0.586, "yy": -0.402}, {"y": 2022, "p": "Bernardo Silva", "c": "Man City", "pos": "Midfield", "vs": 0.0, "rk": 20, "g": 13, "a": 7, "min": 4038, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": -0.844, "yy": 0.612}, {"y": 2022, "p": "João Cancelo", "c": "Man City", "pos": "Defender", "vs": 0.0, "rk": 20, "g": 3, "a": 10, "min": 4668, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 4, "w": false, "x": -1.125, "yy": -0.312}, {"y": 2022, "p": "Joshua Kimmich", "c": "Bayern", "pos": "Midfield", "vs": 0.0, "rk": 20, "g": 3, "a": 12, "min": 3495, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -0.932, "yy": -1.925}, {"y": 2022, "p": "Mike Maignan", "c": "Milan", "pos": "Goalkeeper", "vs": 0.0, "rk": 20, "g": 0, "a": 1, "min": 3540, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -3.323, "yy": -0.048}, {"y": 2022, "p": "Christopher Nkunku", "c": "Leipzig", "pos": "Attack", "vs": 0.0, "rk": 20, "g": 36, "a": 21, "min": 4363, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 3.1, "yy": -0.847}, {"y": 2022, "p": "Darwin Núñez", "c": "Benfica", "pos": "Attack", "vs": 0.0, "rk": 20, "g": 35, "a": 4, "min": 2679, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.976, "yy": 1.889}, {"y": 2022, "p": "Antonio Rüdiger", "c": "Chelsea", "pos": "Defender", "vs": 0.0, "rk": 20, "g": 4, "a": 4, "min": 4716, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -2.094, "yy": 0.868}, {"y": 2023, "p": "Lionel Messi", "c": "PSG", "pos": "Attack", "vs": 31.39, "rk": 1, "g": 20, "a": 20, "min": 3457, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 1, "tm": 1, "w": true, "x": 2.259, "yy": -2.11}, {"y": 2023, "p": "Erling Haaland", "c": "Man City", "pos": "Attack", "vs": 24.25, "rk": 2, "g": 51, "a": 9, "min": 3934, "t": "Pure scorers", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": 3.246, "yy": 2.548}, {"y": 2023, "p": "Kylian Mbappé", "c": "PSG", "pos": "Attack", "vs": 18.34, "rk": 3, "g": 36, "a": 9, "min": 3474, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 1.894, "yy": 1.497}, {"y": 2023, "p": "Kevin De Bruyne", "c": "Man City", "pos": "Midfield", "vs": 6.79, "rk": 4, "g": 10, "a": 29, "min": 3477, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": 2.617, "yy": -4.025}, {"y": 2023, "p": "Rodri", "c": "Man City", "pos": "Midfield", "vs": 3.87, "rk": 5, "g": 4, "a": 6, "min": 4221, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -1.766, "yy": 0.066}, {"y": 2023, "p": "Vinícius Júnior", "c": "Real Madrid", "pos": "Attack", "vs": 3.33, "rk": 6, "g": 23, "a": 21, "min": 4759, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 2.117, "yy": -0.283}, {"y": 2023, "p": "Julián Álvarez", "c": "Man City", "pos": "Attack", "vs": 1.9, "rk": 7, "g": 15, "a": 5, "min": 2314, "t": "Supporting attackers & mids", "ucl": 1, "lg": 1, "intl": 1, "tm": 6, "w": false, "x": -1.102, "yy": 0.144}, {"y": 2023, "p": "Victor Osimhen", "c": "Napoli", "pos": "Attack", "vs": 1.63, "rk": 8, "g": 31, "a": 5, "min": 3022, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 0.653, "yy": 1.317}, {"y": 2023, "p": "Bernardo Silva", "c": "Man City", "pos": "Midfield", "vs": 1.36, "rk": 9, "g": 7, "a": 8, "min": 3470, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -1.169, "yy": -0.325}, {"y": 2023, "p": "Luka Modrić", "c": "Real Madrid", "pos": "Midfield", "vs": 1.29, "rk": 10, "g": 6, "a": 6, "min": 3163, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": -1.785, "yy": -0.166}, {"y": 2023, "p": "Mohamed Salah", "c": "Liverpool", "pos": "Attack", "vs": 0.88, "rk": 11, "g": 28, "a": 15, "min": 4121, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.984, "yy": -0.203}, {"y": 2023, "p": "Robert Lewandowski", "c": "Barcelona", "pos": "Attack", "vs": 0.82, "rk": 12, "g": 33, "a": 8, "min": 3954, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 0.923, "yy": 1.042}, {"y": 2023, "p": "Yassine Bounou", "c": "Sevilla", "pos": "Goalkeeper", "vs": 0.68, "rk": 13, "g": 0, "a": 0, "min": 3186, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -3.531, "yy": 0.125}, {"y": 2023, "p": "İlkay Gündoğan", "c": "Man City", "pos": "Midfield", "vs": 0.54, "rk": 14, "g": 11, "a": 7, "min": 3611, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -1.1, "yy": 0.201}, {"y": 2023, "p": "Emiliano Martínez", "c": "Aston Villa", "pos": "Goalkeeper", "vs": 0.48, "rk": 15, "g": 0, "a": 0, "min": 3140, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 0, "w": false, "x": -3.551, "yy": -0.086}, {"y": 2023, "p": "Karim Benzema", "c": "Real Madrid", "pos": "Attack", "vs": 0.41, "rk": 16, "g": 31, "a": 6, "min": 3631, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 0.228, "yy": 1.495}, {"y": 2023, "p": "Khvicha Kvaratskhelia", "c": "Napoli", "pos": "Attack", "vs": 0.41, "rk": 17, "g": 14, "a": 17, "min": 3239, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 1.141, "yy": -1.969}, {"y": 2023, "p": "Jude Bellingham", "c": "Dortmund", "pos": "Midfield", "vs": 0.34, "rk": 18, "g": 13, "a": 7, "min": 3467, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -0.811, "yy": 0.138}, {"y": 2023, "p": "Harry Kane", "c": "Tottenham", "pos": "Attack", "vs": 0.27, "rk": 19, "g": 32, "a": 5, "min": 4243, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.373, "yy": 2.147}, {"y": 2023, "p": "Lautaro Martínez", "c": "Inter", "pos": "Attack", "vs": 0.27, "rk": 20, "g": 28, "a": 11, "min": 4118, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 1, "tm": 2, "w": false, "x": 1.059, "yy": 0.956}, {"y": 2023, "p": "Antoine Griezmann", "c": "Atlético", "pos": "Attack", "vs": 0.27, "rk": 21, "g": 16, "a": 19, "min": 3625, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.421, "yy": -2.502}, {"y": 2023, "p": "Kim Min-jae", "c": "Napoli", "pos": "Defender", "vs": 0.2, "rk": 22, "g": 2, "a": 2, "min": 3878, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -2.796, "yy": 0.455}, {"y": 2023, "p": "André Onana", "c": "Inter", "pos": "Goalkeeper", "vs": 0.14, "rk": 23, "g": 0, "a": 0, "min": 3720, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": -3.335, "yy": 0.901}, {"y": 2023, "p": "Bukayo Saka", "c": "Arsenal", "pos": "Attack", "vs": 0.07, "rk": 24, "g": 15, "a": 11, "min": 3744, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -0.175, "yy": -1.246}, {"y": 2023, "p": "Joško Gvardiol", "c": "Leipzig", "pos": "Defender", "vs": 0.07, "rk": 25, "g": 3, "a": 0, "min": 3005, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -3.128, "yy": 0.467}, {"y": 2023, "p": "Jamal Musiala", "c": "Bayern", "pos": "Midfield", "vs": 0.0, "rk": 26, "g": 15, "a": 15, "min": 2966, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 0.715, "yy": -2.101}, {"y": 2023, "p": "Nicolò Barella", "c": "Inter", "pos": "Midfield", "vs": 0.0, "rk": 27, "g": 9, "a": 10, "min": 4029, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": -0.787, "yy": -0.226}, {"y": 2023, "p": "Randal Kolo Muani", "c": "Eintracht Frankfurt", "pos": "Attack", "vs": 0.0, "rk": 28, "g": 23, "a": 17, "min": 3634, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.458, "yy": -1.487}, {"y": 2023, "p": "Martin Ødegaard", "c": "Arsenal", "pos": "Midfield", "vs": 0.0, "rk": 28, "g": 15, "a": 8, "min": 3404, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -0.664, "yy": -0.75}, {"y": 2023, "p": "Rúben Dias", "c": "Man City", "pos": "Defender", "vs": 0.0, "rk": 30, "g": 1, "a": 0, "min": 3288, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 6, "w": false, "x": -3.261, "yy": 0.761}, {"y": 2024, "p": "Rodri", "c": "Man City", "pos": "Midfield", "vs": 17.64, "rk": 1, "g": 9, "a": 14, "min": 4327, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 3, "w": true, "x": -0.111, "yy": -0.806}, {"y": 2024, "p": "Vinícius Júnior", "c": "Real Madrid", "pos": "Attack", "vs": 17.02, "rk": 2, "g": 24, "a": 11, "min": 3084, "t": "Pure scorers", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": 1.212, "yy": 0.431}, {"y": 2024, "p": "Jude Bellingham", "c": "Real Madrid", "pos": "Midfield", "vs": 13.82, "rk": 3, "g": 23, "a": 13, "min": 3644, "t": "Pure scorers", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": 1.224, "yy": 0.493}, {"y": 2024, "p": "Dani Carvajal", "c": "Real Madrid", "pos": "Defender", "vs": 8.29, "rk": 4, "g": 6, "a": 5, "min": 3351, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 1, "tm": 5, "w": false, "x": -1.952, "yy": 0.116}, {"y": 2024, "p": "Erling Haaland", "c": "Man City", "pos": "Attack", "vs": 6.51, "rk": 5, "g": 38, "a": 5, "min": 3745, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 1.011, "yy": 2.197}, {"y": 2024, "p": "Kylian Mbappé", "c": "PSG", "pos": "Attack", "vs": 6.33, "rk": 6, "g": 36, "a": 7, "min": 3329, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 1.608, "yy": 1.787}, {"y": 2024, "p": "Lautaro Martínez", "c": "Inter", "pos": "Attack", "vs": 6.06, "rk": 7, "g": 27, "a": 7, "min": 3461, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 1, "tm": 1, "w": false, "x": 0.336, "yy": 0.846}, {"y": 2024, "p": "Lamine Yamal", "c": "Barcelona", "pos": "Attack", "vs": 5.77, "rk": 8, "g": 7, "a": 9, "min": 2957, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 0, "w": false, "x": -1.139, "yy": -1.163}, {"y": 2024, "p": "Toni Kroos", "c": "Real Madrid", "pos": "Midfield", "vs": 4.39, "rk": 9, "g": 1, "a": 10, "min": 3181, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": -1.442, "yy": -1.455}, {"y": 2024, "p": "Harry Kane", "c": "Bayern", "pos": "Attack", "vs": 3.03, "rk": 10, "g": 44, "a": 12, "min": 3934, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 3.105, "yy": 1.953}, {"y": 2024, "p": "Phil Foden", "c": "Man City", "pos": "Midfield", "vs": 2.37, "rk": 11, "g": 27, "a": 12, "min": 4276, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 1.161, "yy": 0.509}, {"y": 2024, "p": "Florian Wirtz", "c": "Leverkusen", "pos": "Midfield", "vs": 1.52, "rk": 12, "g": 18, "a": 20, "min": 3475, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 0.983, "yy": -2.661}, {"y": 2024, "p": "Dani Olmo", "c": "Leipzig", "pos": "Midfield", "vs": 1.3, "rk": 13, "g": 8, "a": 5, "min": 1715, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 0, "w": false, "x": -1.666, "yy": -1.41}, {"y": 2024, "p": "Ademola Lookman", "c": "Atalanta BC", "pos": "Attack", "vs": 1.24, "rk": 14, "g": 17, "a": 10, "min": 2809, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -0.321, "yy": -1.349}, {"y": 2024, "p": "Nico Williams", "c": "Athletic Bilbao", "pos": "Attack", "vs": 1.1, "rk": 15, "g": 8, "a": 19, "min": 2729, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 0, "w": false, "x": 0.486, "yy": -3.912}, {"y": 2024, "p": "Granit Xhaka", "c": "Leverkusen", "pos": "Midfield", "vs": 0.9, "rk": 16, "g": 4, "a": 2, "min": 4156, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -2.9, "yy": 0.267}, {"y": 2024, "p": "Federico Valverde", "c": "Real Madrid", "pos": "Midfield", "vs": 0.87, "rk": 17, "g": 3, "a": 8, "min": 4280, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": -1.587, "yy": -0.315}, {"y": 2024, "p": "Emiliano Martínez", "c": "Aston Villa", "pos": "Goalkeeper", "vs": 0.42, "rk": 18, "g": 0, "a": 0, "min": 3330, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 1, "tm": 0, "w": false, "x": -3.554, "yy": -0.063}, {"y": 2024, "p": "Martin Ødegaard", "c": "Arsenal", "pos": "Midfield", "vs": 0.24, "rk": 19, "g": 11, "a": 11, "min": 4053, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -0.396, "yy": -0.751}, {"y": 2024, "p": "Hakan Çalhanoğlu", "c": "Inter", "pos": "Midfield", "vs": 0.23, "rk": 20, "g": 15, "a": 3, "min": 3260, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -1.461, "yy": 0.726}, {"y": 2024, "p": "Bukayo Saka", "c": "Arsenal", "pos": "Attack", "vs": 0.21, "rk": 21, "g": 20, "a": 14, "min": 3865, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": 1.045, "yy": -0.336}, {"y": 2024, "p": "Antonio Rüdiger", "c": "Real Madrid", "pos": "Defender", "vs": 0.2, "rk": 22, "g": 2, "a": 3, "min": 4076, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 5, "w": false, "x": -2.585, "yy": 0.726}, {"y": 2024, "p": "Rúben Dias", "c": "Man City", "pos": "Defender", "vs": 0.12, "rk": 23, "g": 0, "a": 0, "min": 3818, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": -3.388, "yy": 0.636}, {"y": 2024, "p": "William Saliba", "c": "Arsenal", "pos": "Defender", "vs": 0.12, "rk": 24, "g": 2, "a": 1, "min": 4502, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -2.906, "yy": 0.948}, {"y": 2024, "p": "Cole Palmer", "c": "Chelsea", "pos": "Midfield", "vs": 0.11, "rk": 25, "g": 27, "a": 15, "min": 3734, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.195, "yy": -1.051}, {"y": 2024, "p": "Declan Rice", "c": "Arsenal", "pos": "Midfield", "vs": 0.08, "rk": 26, "g": 7, "a": 10, "min": 4274, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 3, "w": false, "x": -0.925, "yy": -0.568}, {"y": 2024, "p": "Vitinha", "c": "PSG", "pos": "Midfield", "vs": 0.08, "rk": 27, "g": 9, "a": 5, "min": 3133, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": -1.553, "yy": 0.154}, {"y": 2024, "p": "Álex Grimaldo", "c": "Leverkusen", "pos": "Defender", "vs": 0.03, "rk": 28, "g": 12, "a": 20, "min": 4077, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 1, "tm": 2, "w": false, "x": 0.668, "yy": -2.842}, {"y": 2024, "p": "Artem Dovbyk", "c": "Girona", "pos": "Attack", "vs": 0.0, "rk": 29, "g": 25, "a": 10, "min": 2767, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.628, "yy": -0.688}, {"y": 2024, "p": "Mats Hummels", "c": "Dortmund", "pos": "Defender", "vs": 0.0, "rk": 29, "g": 4, "a": 1, "min": 2932, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -2.738, "yy": 0.926}, {"y": 2025, "p": "Ousmane Dembélé", "c": "PSG", "pos": "Attack", "vs": 20.6, "rk": 1, "g": 32, "a": 15, "min": 3190, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 8, "w": true, "x": 2.688, "yy": 0.468}, {"y": 2025, "p": "Lamine Yamal", "c": "Barcelona", "pos": "Attack", "vs": 15.81, "rk": 2, "g": 18, "a": 25, "min": 4553, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 2.247, "yy": -1.784}, {"y": 2025, "p": "Vitinha", "c": "PSG", "pos": "Midfield", "vs": 10.49, "rk": 3, "g": 8, "a": 5, "min": 4203, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 8, "w": false, "x": -1.766, "yy": 1.144}, {"y": 2025, "p": "Mohamed Salah", "c": "Liverpool", "pos": "Attack", "vs": 9.81, "rk": 4, "g": 32, "a": 22, "min": 4189, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": 3.453, "yy": -1.123}, {"y": 2025, "p": "Raphinha", "c": "Barcelona", "pos": "Attack", "vs": 9.25, "rk": 5, "g": 34, "a": 26, "min": 4661, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 4.329, "yy": -0.031}, {"y": 2025, "p": "Achraf Hakimi", "c": "PSG", "pos": "Defender", "vs": 7.22, "rk": 6, "g": 10, "a": 15, "min": 4290, "t": "Complete attackers", "ucl": 1, "lg": 1, "intl": 0, "tm": 8, "w": false, "x": 0.299, "yy": -0.217}, {"y": 2025, "p": "Kylian Mbappé", "c": "Real Madrid", "pos": "Attack", "vs": 5.64, "rk": 7, "g": 43, "a": 4, "min": 4682, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 1.299, "yy": 3.356}, {"y": 2025, "p": "Cole Palmer", "c": "Chelsea", "pos": "Midfield", "vs": 3.15, "rk": 8, "g": 18, "a": 11, "min": 3896, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -0.136, "yy": -0.84}, {"y": 2025, "p": "Gianluigi Donnarumma", "c": "PSG", "pos": "Goalkeeper", "vs": 2.57, "rk": 9, "g": 0, "a": 0, "min": 4192, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 8, "w": false, "x": -3.26, "yy": 1.188}, {"y": 2025, "p": "Nuno Mendes", "c": "PSG", "pos": "Defender", "vs": 2.55, "rk": 10, "g": 6, "a": 5, "min": 3747, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 8, "w": false, "x": -1.603, "yy": 0.83}, {"y": 2025, "p": "Pedri", "c": "Barcelona", "pos": "Midfield", "vs": 1.85, "rk": 11, "g": 6, "a": 8, "min": 4647, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": -1.485, "yy": 0.239}, {"y": 2025, "p": "Khvicha Kvaratskhelia", "c": "PSG", "pos": "Attack", "vs": 1.84, "rk": 12, "g": 13, "a": 10, "min": 3464, "t": "Supporting attackers & mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 8, "w": false, "x": -0.441, "yy": -0.391}, {"y": 2025, "p": "Harry Kane", "c": "Bayern", "pos": "Attack", "vs": 1.67, "rk": 13, "g": 41, "a": 14, "min": 3958, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 3.066, "yy": 1.278}, {"y": 2025, "p": "Désiré Doué", "c": "PSG", "pos": "Attack", "vs": 1.1, "rk": 14, "g": 12, "a": 12, "min": 3094, "t": "Supporting attackers & mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 8, "w": false, "x": 0.172, "yy": -0.987}, {"y": 2025, "p": "Viktor Gyökeres", "c": "Sporting CP", "pos": "Attack", "vs": 0.84, "rk": 15, "g": 49, "a": 10, "min": 3755, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": 2.789, "yy": 1.882}, {"y": 2025, "p": "Vinícius Júnior", "c": "Real Madrid", "pos": "Attack", "vs": 0.76, "rk": 16, "g": 21, "a": 18, "min": 4539, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 1.733, "yy": -0.046}, {"y": 2025, "p": "Robert Lewandowski", "c": "Barcelona", "pos": "Attack", "vs": 0.73, "rk": 17, "g": 42, "a": 3, "min": 3929, "t": "Pure scorers", "ucl": 0, "lg": 1, "intl": 0, "tm": 3, "w": false, "x": 1.21, "yy": 3.178}, {"y": 2025, "p": "Scott McTominay", "c": "Napoli", "pos": "Midfield", "vs": 0.67, "rk": 18, "g": 13, "a": 6, "min": 3021, "t": "Supporting attackers & mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 0, "w": false, "x": -1.235, "yy": -0.666}, {"y": 2025, "p": "João Neves", "c": "PSG", "pos": "Midfield", "vs": 0.6, "rk": 19, "g": 6, "a": 10, "min": 3869, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 8, "w": false, "x": -1.011, "yy": -0.357}, {"y": 2025, "p": "Lautaro Martínez", "c": "Inter", "pos": "Attack", "vs": 0.55, "rk": 20, "g": 24, "a": 7, "min": 4076, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": 0.335, "yy": 1.255}, {"y": 2025, "p": "Serhou Guirassy", "c": "Dortmund", "pos": "Attack", "vs": 0.37, "rk": 21, "g": 38, "a": 9, "min": 4244, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 2.118, "yy": 2.454}, {"y": 2025, "p": "Alexis Mac Allister", "c": "Liverpool", "pos": "Midfield", "vs": 0.31, "rk": 22, "g": 7, "a": 5, "min": 3285, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -1.714, "yy": -0.101}, {"y": 2025, "p": "Jude Bellingham", "c": "Real Madrid", "pos": "Midfield", "vs": 0.31, "rk": 23, "g": 15, "a": 15, "min": 4705, "t": "Complete attackers", "ucl": 0, "lg": 0, "intl": 0, "tm": 2, "w": false, "x": 0.572, "yy": -0.011}, {"y": 2025, "p": "Fabián Ruiz", "c": "PSG", "pos": "Midfield", "vs": 0.3, "rk": 24, "g": 8, "a": 11, "min": 3557, "t": "Defenders, keepers & deep mids", "ucl": 1, "lg": 1, "intl": 0, "tm": 8, "w": false, "x": -0.789, "yy": -0.406}, {"y": 2025, "p": "Denzel Dumfries", "c": "Inter", "pos": "Defender", "vs": 0.3, "rk": 25, "g": 11, "a": 6, "min": 3340, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 1, "w": false, "x": -1.181, "yy": 0.489}, {"y": 2025, "p": "Erling Haaland", "c": "Man City", "pos": "Attack", "vs": 0.27, "rk": 26, "g": 34, "a": 5, "min": 4043, "t": "Pure scorers", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 0.586, "yy": 2.118}, {"y": 2025, "p": "Declan Rice", "c": "Arsenal", "pos": "Midfield", "vs": 0.19, "rk": 27, "g": 8, "a": 9, "min": 3886, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": -0.761, "yy": -0.127}, {"y": 2025, "p": "Virgil van Dijk", "c": "Liverpool", "pos": "Defender", "vs": 0.1, "rk": 28, "g": 4, "a": 1, "min": 4170, "t": "Defenders, keepers & deep mids", "ucl": 0, "lg": 1, "intl": 0, "tm": 2, "w": false, "x": -2.723, "yy": 0.947}, {"y": 2025, "p": "Florian Wirtz", "c": "Leverkusen", "pos": "Midfield", "vs": 0.07, "rk": 29, "g": 16, "a": 15, "min": 3392, "t": "Supporting attackers & mids", "ucl": 0, "lg": 0, "intl": 0, "tm": 0, "w": false, "x": 1.077, "yy": -1.363}, {"y": 2025, "p": "Michael Olise", "c": "Bayern", "pos": "Attack", "vs": 0.06, "rk": 30, "g": 20, "a": 23, "min": 3842, "t": "Complete attackers", "ucl": 0, "lg": 1, "intl": 0, "tm": 1, "w": false, "x": 2.479, "yy": -2.216}], "moves": [{"player": "Bastian Schweinsteiger", "from": "Bayern", "to": "Man United"}, {"player": "Zlatan Ibrahimović", "from": "PSG", "to": "Man United"}, {"player": "Zlatan Ibrahimović", "from": "Man United", "to": "Milan"}, {"player": "Robin van Persie", "from": "Man United", "to": "Fenerbahce"}, {"player": "Robin van Persie", "from": "Fenerbahce", "to": "Feyenoord Rotterdam"}, {"player": "Gianluigi Buffon", "from": "Juventus", "to": "PSG"}, {"player": "Gianluigi Buffon", "from": "PSG", "to": "Juventus"}, {"player": "Cristiano Ronaldo", "from": "Real Madrid", "to": "Juventus"}, {"player": "Cristiano Ronaldo", "from": "Juventus", "to": "Man United"}, {"player": "Pepe", "from": "Real Madrid", "to": "Beşiktaş Jimnastik Kulübü"}, {"player": "Pepe", "from": "Beşiktaş Jimnastik Kulübü", "to": "Porto"}, {"player": "Casemiro", "from": "Real Madrid", "to": "Man United"}, {"player": "Franck Ribéry", "from": "Bayern", "to": "Fiorentina"}, {"player": "Franck Ribéry", "from": "Fiorentina", "to": "US Salernitana 1919"}, {"player": "Sergio Ramos", "from": "Real Madrid", "to": "PSG"}, {"player": "Sergio Ramos", "from": "PSG", "to": "Sevilla"}, {"player": "Luka Modrić", "from": "Real Madrid", "to": "Milan"}, {"player": "Lionel Messi", "from": "Barcelona", "to": "PSG"}, {"player": "Edin Džeko", "from": "Man City", "to": "Roma"}, {"player": "Edin Džeko", "from": "Roma", "to": "Inter"}, {"player": "Edin Džeko", "from": "Inter", "to": "Fenerbahce"}, {"player": "Thiago Silva", "from": "PSG", "to": "Chelsea"}, {"player": "Thiago Silva", "from": "Chelsea", "to": "Porto"}, {"player": "Toni Kroos", "from": "Bayern", "to": "Real Madrid"}, {"player": "Ivan Rakitić", "from": "Sevilla", "to": "Barcelona"}, {"player": "Ivan Rakitić", "from": "Barcelona", "to": "Sevilla"}, {"player": "Mario Mandžukić", "from": "Bayern", "to": "Juventus"}, {"player": "Mesut Özil", "from": "Real Madrid", "to": "Arsenal"}, {"player": "Mesut Özil", "from": "Arsenal", "to": "Fenerbahce"}, {"player": "Dušan Tadić", "from": "Twente Enschede", "to": "Southampton"}, {"player": "Dušan Tadić", "from": "Southampton", "to": "Ajax"}, {"player": "Dušan Tadić", "from": "Ajax", "to": "Fenerbahce"}, {"player": "Dimitri Payet", "from": "Lille", "to": "Olympique Marseille"}, {"player": "Dimitri Payet", "from": "Olympique Marseille", "to": "West Ham United"}, {"player": "Dimitri Payet", "from": "West Ham United", "to": "Olympique Marseille"}, {"player": "Arturo Vidal", "from": "Juventus", "to": "Bayern"}, {"player": "Arturo Vidal", "from": "Bayern", "to": "Barcelona"}, {"player": "Arturo Vidal", "from": "Barcelona", "to": "Inter"}, {"player": "Robert Lewandowski", "from": "Dortmund", "to": "Bayern"}, {"player": "Robert Lewandowski", "from": "Bayern", "to": "Barcelona"}, {"player": "Radamel Falcao", "from": "Atlético", "to": "Monaco"}, {"player": "Radamel Falcao", "from": "Monaco", "to": "Man United"}, {"player": "Radamel Falcao", "from": "Man United", "to": "Monaco"}, {"player": "Radamel Falcao", "from": "Monaco", "to": "Galatasaray"}, {"player": "Radamel Falcao", "from": "Galatasaray", "to": "Rayo Vallecano"}, {"player": "Gonzalo Higuaín", "from": "Real Madrid", "to": "Napoli"}, {"player": "Gonzalo Higuaín", "from": "Napoli", "to": "Juventus"}, {"player": "Gonzalo Higuaín", "from": "Juventus", "to": "Milan"}, {"player": "Gonzalo Higuaín", "from": "Milan", "to": "Juventus"}, {"player": "Gareth Bale", "from": "Tottenham", "to": "Real Madrid"}, {"player": "Gareth Bale", "from": "Real Madrid", "to": "Tottenham"}, {"player": "Mats Hummels", "from": "Dortmund", "to": "Bayern"}, {"player": "Mats Hummels", "from": "Bayern", "to": "Dortmund"}, {"player": "Mats Hummels", "from": "Dortmund", "to": "Roma"}, {"player": "Leonardo Bonucci", "from": "Juventus", "to": "Milan"}, {"player": "Leonardo Bonucci", "from": "Milan", "to": "Juventus"}, {"player": "Alexis Sánchez", "from": "Barcelona", "to": "Arsenal"}, {"player": "Alexis Sánchez", "from": "Arsenal", "to": "Man United"}, {"player": "Alexis Sánchez", "from": "Man United", "to": "Inter"}, {"player": "Alexis Sánchez", "from": "Inter", "to": "Olympique Marseille"}, {"player": "Alexis Sánchez", "from": "Olympique Marseille", "to": "Inter"}, {"player": "Alexis Sánchez", "from": "Inter", "to": "Sevilla"}, {"player": "Luis Suárez", "from": "Liverpool", "to": "Barcelona"}, {"player": "Luis Suárez", "from": "Barcelona", "to": "Atlético"}, {"player": "Diego Costa", "from": "Atlético", "to": "Chelsea"}, {"player": "Diego Costa", "from": "Chelsea", "to": "Atlético"}, {"player": "Diego Costa", "from": "Atlético", "to": "Wolverhampton Wanderers"}, {"player": "Rui Patrício", "from": "Sporting CP", "to": "Wolverhampton Wanderers"}, {"player": "Rui Patrício", "from": "Wolverhampton Wanderers", "to": "Roma"}, {"player": "Ángel Di María", "from": "Real Madrid", "to": "Man United"}, {"player": "Ángel Di María", "from": "Man United", "to": "PSG"}, {"player": "Ángel Di María", "from": "PSG", "to": "Juventus"}, {"player": "Ángel Di María", "from": "Juventus", "to": "Benfica"}, {"player": "Edinson Cavani", "from": "Napoli", "to": "PSG"}, {"player": "Edinson Cavani", "from": "PSG", "to": "Man United"}, {"player": "Edinson Cavani", "from": "Man United", "to": "Valencia"}, {"player": "Simon Kjær", "from": "VfL Wolfsburg", "to": "Lille"}, {"player": "Simon Kjær", "from": "Lille", "to": "Fenerbahce"}, {"player": "Simon Kjær", "from": "Fenerbahce", "to": "Sevilla"}, {"player": "Simon Kjær", "from": "Sevilla", "to": "Milan"}, {"player": "Georginio Wijnaldum", "from": "PSV Eindhoven", "to": "Newcastle United"}, {"player": "Georginio Wijnaldum", "from": "Newcastle United", "to": "Liverpool"}, {"player": "Georginio Wijnaldum", "from": "Liverpool", "to": "PSG"}, {"player": "Georginio Wijnaldum", "from": "PSG", "to": "Roma"}, {"player": "Eden Hazard", "from": "Chelsea", "to": "Real Madrid"}, {"player": "İlkay Gündoğan", "from": "Dortmund", "to": "Man City"}, {"player": "İlkay Gündoğan", "from": "Man City", "to": "Barcelona"}, {"player": "İlkay Gündoğan", "from": "Barcelona", "to": "Man City"}, {"player": "İlkay Gündoğan", "from": "Man City", "to": "Galatasaray"}, {"player": "Diego Godín", "from": "Atlético", "to": "Inter"}, {"player": "Diego Godín", "from": "Inter", "to": "Cagliari Calcio"}, {"player": "Dries Mertens", "from": "PSV Eindhoven", "to": "Napoli"}, {"player": "Dries Mertens", "from": "Napoli", "to": "Galatasaray"}, {"player": "Cesar Azpilicueta", "from": "Chelsea", "to": "Atlético"}, {"player": "Cesar Azpilicueta", "from": "Atlético", "to": "Sevilla"}, {"player": "Pierre-Emerick Aubameyang", "from": "AS Saint-Étienne", "to": "Dortmund"}, {"player": "Pierre-Emerick Aubameyang", "from": "Dortmund", "to": "Arsenal"}, {"player": "Pierre-Emerick Aubameyang", "from": "Arsenal", "to": "Barcelona"}, {"player": "Pierre-Emerick Aubameyang", "from": "Barcelona", "to": "Chelsea"}, {"player": "Pierre-Emerick Aubameyang", "from": "Chelsea", "to": "Olympique Marseille"}, {"player": "David de Gea", "from": "Man United", "to": "Fiorentina"}, {"player": "Neymar", "from": "Barcelona", "to": "PSG"}, {"player": "Mario Götze", "from": "Dortmund", "to": "Bayern"}, {"player": "Mario Götze", "from": "Bayern", "to": "Dortmund"}, {"player": "Mario Götze", "from": "Dortmund", "to": "PSV Eindhoven"}, {"player": "Mario Götze", "from": "PSV Eindhoven", "to": "Eintracht Frankfurt"}, {"player": "Marc-André ter Stegen", "from": "Borussia Mönchengladbach", "to": "Barcelona"}, {"player": "Philippe Coutinho", "from": "Liverpool", "to": "Barcelona"}, {"player": "Philippe Coutinho", "from": "Barcelona", "to": "Bayern"}, {"player": "Philippe Coutinho", "from": "Bayern", "to": "Aston Villa"}, {"player": "Isco", "from": "Málaga CF", "to": "Real Madrid"}, {"player": "Isco", "from": "Real Madrid", "to": "Sevilla"}, {"player": "Isco", "from": "Sevilla", "to": "Real Betis"}, {"player": "Antonio Rüdiger", "from": "VfB Stuttgart", "to": "Roma"}, {"player": "Antonio Rüdiger", "from": "Roma", "to": "Chelsea"}, {"player": "Antonio Rüdiger", "from": "Chelsea", "to": "Real Madrid"}, {"player": "James Rodríguez", "from": "Porto", "to": "Monaco"}, {"player": "James Rodríguez", "from": "Monaco", "to": "Real Madrid"}, {"player": "James Rodríguez", "from": "Real Madrid", "to": "Bayern"}, {"player": "James Rodríguez", "from": "Bayern", "to": "Everton"}, {"player": "James Rodríguez", "from": "Everton", "to": "Olympiakos Syndesmos Filathlon Peiraios"}, {"player": "Kevin De Bruyne", "from": "SV Werder Bremen", "to": "VfL Wolfsburg"}, {"player": "Kevin De Bruyne", "from": "VfL Wolfsburg", "to": "Man City"}, {"player": "Kevin De Bruyne", "from": "Man City", "to": "Napoli"}, {"player": "Son Heung-min", "from": "Hamburger SV", "to": "Leverkusen"}, {"player": "Son Heung-min", "from": "Leverkusen", "to": "Tottenham"}, {"player": "Kalidou Koulibaly", "from": "KRC Genk", "to": "Napoli"}, {"player": "Kalidou Koulibaly", "from": "Napoli", "to": "Chelsea"}, {"player": "Romelu Lukaku", "from": "West Bromwich Albion", "to": "Everton"}, {"player": "Romelu Lukaku", "from": "Everton", "to": "Man United"}, {"player": "Romelu Lukaku", "from": "Man United", "to": "Inter"}, {"player": "Romelu Lukaku", "from": "Inter", "to": "Chelsea"}, {"player": "Romelu Lukaku", "from": "Chelsea", "to": "Inter"}, {"player": "Romelu Lukaku", "from": "Inter", "to": "Roma"}, {"player": "Romelu Lukaku", "from": "Roma", "to": "Napoli"}, {"player": "Jorginho", "from": "Hellas Verona", "to": "Napoli"}, {"player": "Jorginho", "from": "Napoli", "to": "Chelsea"}, {"player": "Jorginho", "from": "Chelsea", "to": "Arsenal"}, {"player": "Alisson", "from": "Roma", "to": "Liverpool"}, {"player": "Thibaut Courtois", "from": "Atlético", "to": "Chelsea"}, {"player": "Thibaut Courtois", "from": "Chelsea", "to": "Real Madrid"}, {"player": "Granit Xhaka", "from": "Borussia Mönchengladbach", "to": "Arsenal"}, {"player": "Granit Xhaka", "from": "Arsenal", "to": "Leverkusen"}, {"player": "Granit Xhaka", "from": "Leverkusen", "to": "Sunderland AFC"}, {"player": "Emiliano Martínez", "from": "Arsenal", "to": "Aston Villa"}, {"player": "Jan Oblak", "from": "Rio Ave", "to": "Benfica"}, {"player": "Jan Oblak", "from": "Benfica", "to": "Atlético"}, {"player": "Paul Pogba", "from": "Juventus", "to": "Man United"}, {"player": "Antoine Griezmann", "from": "Real Sociedad", "to": "Atlético"}, {"player": "Antoine Griezmann", "from": "Atlético", "to": "Barcelona"}, {"player": "Antoine Griezmann", "from": "Barcelona", "to": "Atlético"}, {"player": "Hakan Çalhanoğlu", "from": "Hamburger SV", "to": "Leverkusen"}, {"player": "Hakan Çalhanoğlu", "from": "Leverkusen", "to": "Milan"}, {"player": "Hakan Çalhanoğlu", "from": "Milan", "to": "Inter"}, {"player": "Roberto Firmino", "from": "TSG 1899 Hoffenheim", "to": "Liverpool"}, {"player": "Harry Kane", "from": "Tottenham", "to": "Bayern"}, {"player": "Raheem Sterling", "from": "Liverpool", "to": "Man City"}, {"player": "Raheem Sterling", "from": "Man City", "to": "Chelsea"}, {"player": "Dani Carvajal", "from": "Leverkusen", "to": "Real Madrid"}, {"player": "Virgil van Dijk", "from": "Groningen", "to": "Celtic"}, {"player": "Virgil van Dijk", "from": "Celtic", "to": "Southampton"}, {"player": "Virgil van Dijk", "from": "Southampton", "to": "Liverpool"}, {"player": "Mohamed Salah", "from": "Fiorentina", "to": "Roma"}, {"player": "Mohamed Salah", "from": "Roma", "to": "Liverpool"}, {"player": "Raphaël Varane", "from": "Real Madrid", "to": "Man United"}, {"player": "Riyad Mahrez", "from": "Leicester City", "to": "Man City"}, {"player": "Gerard Moreno", "from": "RCD Espanyol Barcelona", "to": "Villarreal CF"}, {"player": "Sébastien Haller", "from": "Utrecht", "to": "Eintracht Frankfurt"}, {"player": "Sébastien Haller", "from": "Eintracht Frankfurt", "to": "West Ham United"}, {"player": "Sébastien Haller", "from": "West Ham United", "to": "Ajax"}, {"player": "Sébastien Haller", "from": "Ajax", "to": "Dortmund"}, {"player": "Sébastien Haller", "from": "Dortmund", "to": "Utrecht"}, {"player": "Marquinhos", "from": "Roma", "to": "PSG"}, {"player": "João Cancelo", "from": "Valencia", "to": "Inter"}, {"player": "João Cancelo", "from": "Inter", "to": "Juventus"}, {"player": "João Cancelo", "from": "Juventus", "to": "Man City"}, {"player": "João Cancelo", "from": "Man City", "to": "Barcelona"}, {"player": "Mike Maignan", "from": "Lille", "to": "Milan"}, {"player": "Álex Grimaldo", "from": "Benfica", "to": "Leverkusen"}, {"player": "Jamie Vardy", "from": "Leicester City", "to": "US Cremonese"}, {"player": "Sadio Mané", "from": "Southampton", "to": "Liverpool"}, {"player": "Sadio Mané", "from": "Liverpool", "to": "Bayern"}, {"player": "Paulo Dybala", "from": "Palermo", "to": "Juventus"}, {"player": "Paulo Dybala", "from": "Juventus", "to": "Roma"}, {"player": "Yassine Bounou", "from": "Girona", "to": "Sevilla"}, {"player": "N'Golo Kanté", "from": "SM Caen", "to": "Leicester City"}, {"player": "N'Golo Kanté", "from": "Leicester City", "to": "Chelsea"}, {"player": "N'Golo Kanté", "from": "Chelsea", "to": "Fenerbahce"}, {"player": "Fabinho", "from": "Monaco", "to": "Liverpool"}, {"player": "André Onana", "from": "Ajax", "to": "Inter"}, {"player": "André Onana", "from": "Inter", "to": "Man United"}, {"player": "André Onana", "from": "Man United", "to": "Trabzonspor"}, {"player": "Bruno Fernandes", "from": "Udinese Calcio", "to": "UC Sampdoria"}, {"player": "Bruno Fernandes", "from": "UC Sampdoria", "to": "Sporting CP"}, {"player": "Bruno Fernandes", "from": "Sporting CP", "to": "Man United"}, {"player": "Bernardo Silva", "from": "Monaco", "to": "Man City"}, {"player": "Nicolò Barella", "from": "Cagliari Calcio", "to": "Inter"}, {"player": "Rúben Dias", "from": "Benfica", "to": "Man City"}, {"player": "Serhou Guirassy", "from": "1.Köln", "to": "Amiens SC"}, {"player": "Serhou Guirassy", "from": "Amiens SC", "to": "Stade Rennais"}, {"player": "Serhou Guirassy", "from": "Stade Rennais", "to": "VfB Stuttgart"}, {"player": "Serhou Guirassy", "from": "VfB Stuttgart", "to": "Dortmund"}, {"player": "Ousmane Dembélé", "from": "Stade Rennais", "to": "Dortmund"}, {"player": "Ousmane Dembélé", "from": "Dortmund", "to": "Barcelona"}, {"player": "Ousmane Dembélé", "from": "Barcelona", "to": "PSG"}, {"player": "Donny van de Beek", "from": "Ajax", "to": "Man United"}, {"player": "Donny van de Beek", "from": "Man United", "to": "Girona"}, {"player": "Dani Olmo", "from": "Leipzig", "to": "Barcelona"}, {"player": "Trent Alexander-Arnold", "from": "Liverpool", "to": "Real Madrid"}, {"player": "Gianluigi Donnarumma", "from": "Milan", "to": "PSG"}, {"player": "Gianluigi Donnarumma", "from": "PSG", "to": "Man City"}, {"player": "Scott McTominay", "from": "Man United", "to": "Napoli"}, {"player": "Martin Ødegaard", "from": "SC Heerenveen", "to": "Vitesse Arnhem"}, {"player": "Martin Ødegaard", "from": "Vitesse Arnhem", "to": "Real Sociedad"}, {"player": "Martin Ødegaard", "from": "Real Sociedad", "to": "Arsenal"}, {"player": "Denzel Dumfries", "from": "Sparta Rotterdam", "to": "SC Heerenveen"}, {"player": "Denzel Dumfries", "from": "SC Heerenveen", "to": "PSV Eindhoven"}, {"player": "Denzel Dumfries", "from": "PSV Eindhoven", "to": "Inter"}, {"player": "Viktor Gyökeres", "from": "Sporting CP", "to": "Arsenal"}, {"player": "Matthijs de Ligt", "from": "Ajax", "to": "Juventus"}, {"player": "Matthijs de Ligt", "from": "Juventus", "to": "Bayern"}, {"player": "Matthijs de Ligt", "from": "Bayern", "to": "Man United"}, {"player": "Frenkie de Jong", "from": "Ajax", "to": "Barcelona"}, {"player": "Kylian Mbappé", "from": "Monaco", "to": "PSG"}, {"player": "Kylian Mbappé", "from": "PSG", "to": "Real Madrid"}, {"player": "Artem Dovbyk", "from": "Dnipro Dnipropetrovsk (-2020)", "to": "SC Dnipro-1"}, {"player": "Artem Dovbyk", "from": "SC Dnipro-1", "to": "Girona"}, {"player": "Artem Dovbyk", "from": "Girona", "to": "Roma"}, {"player": "Christopher Nkunku", "from": "PSG", "to": "Leipzig"}, {"player": "Christopher Nkunku", "from": "Leipzig", "to": "Chelsea"}, {"player": "Christopher Nkunku", "from": "Chelsea", "to": "Milan"}, {"player": "Mason Mount", "from": "Vitesse Arnhem", "to": "Chelsea"}, {"player": "Mason Mount", "from": "Chelsea", "to": "Man United"}, {"player": "Fabián Ruiz", "from": "Real Betis", "to": "Napoli"}, {"player": "Fabián Ruiz", "from": "Napoli", "to": "PSG"}, {"player": "Rafael Leão", "from": "Lille", "to": "Milan"}, {"player": "Dušan Vlahović", "from": "Fiorentina", "to": "Juventus"}, {"player": "Rodri", "from": "Villarreal CF", "to": "Atlético"}, {"player": "Rodri", "from": "Atlético", "to": "Man City"}, {"player": "Declan Rice", "from": "West Ham United", "to": "Arsenal"}, {"player": "Federico Valverde", "from": "Deportivo de La Coruña", "to": "Real Madrid"}, {"player": "Achraf Hakimi", "from": "Real Madrid", "to": "Dortmund"}, {"player": "Achraf Hakimi", "from": "Dortmund", "to": "Inter"}, {"player": "Achraf Hakimi", "from": "Inter", "to": "PSG"}, {"player": "Victor Osimhen", "from": "Royal Charleroi Sporting Club", "to": "Lille"}, {"player": "Victor Osimhen", "from": "Lille", "to": "Napoli"}, {"player": "Victor Osimhen", "from": "Napoli", "to": "Galatasaray"}, {"player": "Ademola Lookman", "from": "Fulham", "to": "Leicester City"}, {"player": "Ademola Lookman", "from": "Leicester City", "to": "Atalanta BC"}, {"player": "Ademola Lookman", "from": "Atalanta BC", "to": "Atlético"}, {"player": "Raphinha", "from": "Vitória Guimarães SC", "to": "Sporting CP"}, {"player": "Raphinha", "from": "Sporting CP", "to": "Stade Rennais"}, {"player": "Raphinha", "from": "Stade Rennais", "to": "Leeds United"}, {"player": "Raphinha", "from": "Leeds United", "to": "Barcelona"}, {"player": "Erling Haaland", "from": "Dortmund", "to": "Man City"}, {"player": "João Félix", "from": "Benfica", "to": "Atlético"}, {"player": "João Félix", "from": "Atlético", "to": "Chelsea"}, {"player": "João Félix", "from": "Chelsea", "to": "Barcelona"}, {"player": "João Félix", "from": "Barcelona", "to": "Milan"}, {"player": "Joško Gvardiol", "from": "Leipzig", "to": "Man City"}, {"player": "Luis Díaz", "from": "Porto", "to": "Liverpool"}, {"player": "Luis Díaz", "from": "Liverpool", "to": "Bayern"}, {"player": "Vitinha", "from": "Porto", "to": "PSG"}, {"player": "Randal Kolo Muani", "from": "Nantes", "to": "Eintracht Frankfurt"}, {"player": "Randal Kolo Muani", "from": "Eintracht Frankfurt", "to": "PSG"}, {"player": "Randal Kolo Muani", "from": "PSG", "to": "Juventus"}, {"player": "Randal Kolo Muani", "from": "Juventus", "to": "Tottenham"}, {"player": "William Saliba", "from": "AS Saint-Étienne", "to": "OGC Nice"}, {"player": "William Saliba", "from": "OGC Nice", "to": "Olympique Marseille"}, {"player": "William Saliba", "from": "Olympique Marseille", "to": "Arsenal"}, {"player": "Khvicha Kvaratskhelia", "from": "Rubin Kazan", "to": "Napoli"}, {"player": "Khvicha Kvaratskhelia", "from": "Napoli", "to": "PSG"}, {"player": "Kim Min-jae", "from": "Fenerbahce", "to": "Napoli"}, {"player": "Kim Min-jae", "from": "Napoli", "to": "Bayern"}, {"player": "Alexis Mac Allister", "from": "Brighton & Hove Albion", "to": "Liverpool"}, {"player": "Darwin Núñez", "from": "Benfica", "to": "Liverpool"}, {"player": "Michael Olise", "from": "Crystal Palace", "to": "Bayern"}, {"player": "Julián Álvarez", "from": "Man City", "to": "Atlético"}, {"player": "Jude Bellingham", "from": "Dortmund", "to": "Real Madrid"}, {"player": "Florian Wirtz", "from": "Leverkusen", "to": "Liverpool"}, {"player": "Nuno Mendes", "from": "Sporting CP", "to": "PSG"}, {"player": "João Neves", "from": "Benfica", "to": "PSG"}, {"player": "Désiré Doué", "from": "Stade Rennais", "to": "PSG"}], "pca": {"evr": [0.46, 0.178], "loadings": {"goals": [0.406, 0.32], "assists": [0.374, -0.394], "g90": [0.384, 0.27], "a90": [0.337, -0.495], "league_goals": [0.389, 0.308], "league_assists": [0.364, -0.41], "cl_ga": [0.371, 0.195], "cl_minutes": [0.048, 0.236], "minutes": [0.095, 0.253], "cards": [0.037, 0.059]}}, "bridges": {"Man United": {"b": 0.1364, "deg": 18, "moves": 27}, "Napoli": {"b": 0.1229, "deg": 16, "moves": 20}, "PSG": {"b": 0.1186, "deg": 19, "moves": 30}, "Liverpool": {"b": 0.1179, "deg": 14, "moves": 18}, "Man City": {"b": 0.1048, "deg": 15, "moves": 19}, "Chelsea": {"b": 0.1048, "deg": 17, "moves": 26}, "Real Madrid": {"b": 0.0925, "deg": 17, "moves": 25}, "Dortmund": {"b": 0.0826, "deg": 13, "moves": 19}, "Atlético": {"b": 0.0752, "deg": 11, "moves": 19}, "Sporting CP": {"b": 0.0731, "deg": 7, "moves": 7}, "Arsenal": {"b": 0.0689, "deg": 13, "moves": 14}, "Leicester City": {"b": 0.0684, "deg": 6, "moves": 6}, "Bayern": {"b": 0.0681, "deg": 12, "moves": 23}, "Inter": {"b": 0.0671, "deg": 16, "moves": 22}, "Southampton": {"b": 0.0649, "deg": 4, "moves": 5}, "Barcelona": {"b": 0.0551, "deg": 15, "moves": 27}, "Roma": {"b": 0.0551, "deg": 12, "moves": 15}, "Stade Rennais": {"b": 0.0494, "deg": 6, "moves": 6}, "Juventus": {"b": 0.0485, "deg": 14, "moves": 23}, "Leverkusen": {"b": 0.0483, "deg": 8, "moves": 9}, "Girona": {"b": 0.0435, "deg": 4, "moves": 4}, "Everton": {"b": 0.0432, "deg": 4, "moves": 4}, "PSV Eindhoven": {"b": 0.0425, "deg": 6, "moves": 6}, "Ajax": {"b": 0.0419, "deg": 8, "moves": 8}, "Fenerbahce": {"b": 0.0339, "deg": 9, "moves": 9}, "Benfica": {"b": 0.0316, "deg": 7, "moves": 8}, "Lille": {"b": 0.0313, "deg": 6, "moves": 7}, "Eintracht Frankfurt": {"b": 0.0276, "deg": 5, "moves": 5}, "Sevilla": {"b": 0.0241, "deg": 9, "moves": 10}, "Olympique Marseille": {"b": 0.0239, "deg": 6, "moves": 8}, "VfL Wolfsburg": {"b": 0.0229, "deg": 3, "moves": 3}, "SC Heerenveen": {"b": 0.0227, "deg": 3, "moves": 3}, "Fiorentina": {"b": 0.0222, "deg": 5, "moves": 5}, "Galatasaray": {"b": 0.0221, "deg": 4, "moves": 5}, "UC Sampdoria": {"b": 0.0217, "deg": 2, "moves": 2}, "Villarreal CF": {"b": 0.0217, "deg": 2, "moves": 2}, "Amiens SC": {"b": 0.0217, "deg": 2, "moves": 2}, "Celtic": {"b": 0.0217, "deg": 2, "moves": 2}, "SC Dnipro-1": {"b": 0.0217, "deg": 2, "moves": 2}, "Milan": {"b": 0.0211, "deg": 10, "moves": 14}, "Monaco": {"b": 0.0172, "deg": 8, "moves": 9}, "Vitesse Arnhem": {"b": 0.0124, "deg": 3, "moves": 3}, "West Ham United": {"b": 0.0062, "deg": 4, "moves": 5}, "Porto": {"b": 0.0052, "deg": 5, "moves": 5}, "Wolverhampton Wanderers": {"b": 0.0051, "deg": 3, "moves": 3}, "AS Saint-Étienne": {"b": 0.0043, "deg": 2, "moves": 2}, "Real Sociedad": {"b": 0.0037, "deg": 3, "moves": 3}, "Newcastle United": {"b": 0.0036, "deg": 2, "moves": 2}, "Tottenham": {"b": 0.0015, "deg": 4, "moves": 5}, "Atalanta BC": {"b": 0.0014, "deg": 2, "moves": 2}, "OGC Nice": {"b": 0.0009, "deg": 2, "moves": 2}, "VfB Stuttgart": {"b": 0.0008, "deg": 3, "moves": 3}, "Utrecht": {"b": 0.0007, "deg": 2, "moves": 2}, "Leeds United": {"b": 0.0006, "deg": 2, "moves": 2}, "Real Betis": {"b": 0.0003, "deg": 2, "moves": 2}, "Aston Villa": {"b": 0.0003, "deg": 2, "moves": 2}, "Beşiktaş Jimnastik Kulübü": {"b": 0.0002, "deg": 2, "moves": 2}, "Hellas Verona": {"b": 0.0, "deg": 1, "moves": 1}, "Royal Charleroi Sporting Club": {"b": 0.0, "deg": 1, "moves": 1}, "Valencia": {"b": 0.0, "deg": 2, "moves": 2}, "Rayo Vallecano": {"b": 0.0, "deg": 1, "moves": 1}, "Sparta Rotterdam": {"b": 0.0, "deg": 1, "moves": 1}, "Dnipro Dnipropetrovsk (-2020)": {"b": 0.0, "deg": 1, "moves": 1}, "Twente Enschede": {"b": 0.0, "deg": 1, "moves": 1}, "Deportivo de La Coruña": {"b": 0.0, "deg": 1, "moves": 1}, "Fulham": {"b": 0.0, "deg": 1, "moves": 1}, "Cagliari Calcio": {"b": 0.0, "deg": 1, "moves": 2}, "US Salernitana 1919": {"b": 0.0, "deg": 1, "moves": 1}, "Vitória Guimarães SC": {"b": 0.0, "deg": 1, "moves": 1}, "Nantes": {"b": 0.0, "deg": 1, "moves": 1}, "Feyenoord Rotterdam": {"b": 0.0, "deg": 1, "moves": 1}, "Rubin Kazan": {"b": 0.0, "deg": 1, "moves": 1}, "Brighton & Hove Albion": {"b": 0.0, "deg": 1, "moves": 1}, "Leipzig": {"b": 0.0, "deg": 4, "moves": 4}, "Borussia Mönchengladbach": {"b": 0.0, "deg": 2, "moves": 2}, "Sunderland AFC": {"b": 0.0, "deg": 1, "moves": 1}, "1.Köln": {"b": 0.0, "deg": 1, "moves": 1}, "Rio Ave": {"b": 0.0, "deg": 1, "moves": 1}, "West Bromwich Albion": {"b": 0.0, "deg": 1, "moves": 1}, "TSG 1899 Hoffenheim": {"b": 0.0, "deg": 1, "moves": 1}, "Groningen": {"b": 0.0, "deg": 1, "moves": 1}, "KRC Genk": {"b": 0.0, "deg": 1, "moves": 1}, "Hamburger SV": {"b": 0.0, "deg": 1, "moves": 2}, "RCD Espanyol Barcelona": {"b": 0.0, "deg": 1, "moves": 1}, "SV Werder Bremen": {"b": 0.0, "deg": 1, "moves": 1}, "Olympiakos Syndesmos Filathlon Peiraios": {"b": 0.0, "deg": 1, "moves": 1}, "US Cremonese": {"b": 0.0, "deg": 1, "moves": 1}, "Palermo": {"b": 0.0, "deg": 1, "moves": 1}, "Málaga CF": {"b": 0.0, "deg": 1, "moves": 1}, "SM Caen": {"b": 0.0, "deg": 1, "moves": 1}, "Trabzonspor": {"b": 0.0, "deg": 1, "moves": 1}, "Udinese Calcio": {"b": 0.0, "deg": 1, "moves": 1}, "Crystal Palace": {"b": 0.0, "deg": 1, "moves": 1}}};
+const POS = ["Attack", "Midfield", "Defender", "Goalkeeper"];
+const POS_LABEL = { Attack: "Forward", Midfield: "Midfielder", Defender: "Defender", Goalkeeper: "Goalkeeper" };
+const YEARS = [...new Set(DATA.nominees.map(d => d.y))].sort((a, b) => a - b);
+const fmt1 = d3.format(".1f");
+const pct = v => (100 * v).toFixed(1) + "%";
+const TYPES = ["Complete attackers", "Pure scorers", "Defenders, keepers & deep mids", "Supporting attackers & mids"];
+const STAT_LABEL = { goals: "goals", assists: "assists", g90: "goals/90", a90: "assists/90", league_goals: "league goals",
+  league_assists: "league assists", cl_ga: "UCL goals+assists", cl_minutes: "UCL minutes", minutes: "minutes", cards: "cards" };
+const ROLE = { dest: "Destination", launch: "Launchpad", two: "Two-way club" };
+
+const state = { view: "clubs", from: YEARS[0], to: YEARS[YEARS.length - 1], pos: new Set(POS), selected: null,
+  colorBy: "type", arrows: true, types: new Set(TYPES) };
+
+const svg = d3.select("#svg");
+const root = svg.append("g");
+const gLinks = root.append("g");
+const gNodes = root.append("g");
+const gScatter = svg.append("g");
+svg.append("defs").append("marker").attr("id", "arrowhead").attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5)
+  .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto-start-reverse")
+  .append("path").attr("d", "M0,0 L10,5 L0,10 z");
+const tip = document.getElementById("tip");
+const canvas = document.getElementById("canvas");
+let sim = null;
+let current = { nodes: [], links: [] };
+let lastView = null;
+const zoom = d3.zoom().scaleExtent([0.2, 6]).on("zoom", e => root.attr("transform", e.transform));
+svg.call(zoom).on("dblclick.zoom", null);
+
+// ---------- controls
+const fromSel = document.getElementById("from"), toSel = document.getElementById("to");
+for (const y of YEARS) { fromSel.add(new Option(y, y)); toSel.add(new Option(y, y)); }
+fromSel.value = state.from; toSel.value = state.to;
+fromSel.addEventListener("change", () => { state.from = +fromSel.value; if (state.from > state.to) { state.to = state.from; toSel.value = state.to; } render(); });
+toSel.addEventListener("change", () => { state.to = +toSel.value; if (state.to < state.from) { state.from = state.to; fromSel.value = state.from; } render(); });
+
+const chips = document.getElementById("chips");
+for (const p of POS) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.id = "pos-" + p; b.setAttribute("aria-pressed", "true");
+  b.innerHTML = `<span class="dot" style="background:var(--pos-${p})"></span>${POS_LABEL[p]}`;
+  b.addEventListener("click", () => {
+    if (state.pos.has(p) && state.pos.size === 1) return;
+    state.pos.has(p) ? state.pos.delete(p) : state.pos.add(p);
+    b.setAttribute("aria-pressed", state.pos.has(p));
+    render();
+  });
+  chips.appendChild(b);
+}
+const typechips = document.getElementById("typechips");
+TYPES.forEach((t, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.id = "type-" + i; b.setAttribute("aria-pressed", "true");
+  b.innerHTML = `<span class="dot" style="background:var(--type-${i})"></span>${t}`;
+  b.addEventListener("click", () => {
+    if (state.types.has(t) && state.types.size === 1) return;
+    state.types.has(t) ? state.types.delete(t) : state.types.add(t);
+    b.setAttribute("aria-pressed", state.types.has(t));
+    render();
+  });
+  typechips.appendChild(b);
+});
+document.querySelectorAll("#colorby button").forEach(b => b.addEventListener("click", () => {
+  state.colorBy = b.dataset.c;
+  document.querySelectorAll("#colorby button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+document.getElementById("arrows").addEventListener("change", e => { state.arrows = e.target.checked; render(); });
+document.querySelectorAll("#view button").forEach(b => b.addEventListener("click", () => {
+  state.view = b.dataset.view; state.selected = null;
+  document.querySelectorAll("#view button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+document.getElementById("reset").addEventListener("click", () => {
+  state.from = YEARS[0]; state.to = YEARS[YEARS.length - 1]; fromSel.value = state.from; toSel.value = state.to;
+  state.pos = new Set(POS); state.types = new Set(TYPES); state.selected = null;
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "true"));
+  document.getElementById("search").value = "";
+  render();
+});
+document.getElementById("search").addEventListener("change", e => {
+  const id = e.target.value.trim();
+  if (state.view === "types") {
+    const hit = DATA.nominees.find(d => d.p.toLowerCase() === id.toLowerCase());
+    if (hit) { state.selected = hit.p; render(); }
+    return;
+  }
+  const n = current.nodes.find(d => d.id.toLowerCase() === id.toLowerCase());
+  if (n) { select(n.id); focusNode(n); }
+});
+document.getElementById("zin").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1.4));
+document.getElementById("zout").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.4));
+document.getElementById("zfit").addEventListener("click", () => fit(true));
+
+// ---------- graph builders
+function filtered() {
+  return DATA.nominees.filter(d => d.y >= state.from && d.y <= state.to && state.pos.has(d.pos));
+}
+
+function buildClubGraph() {
+  const rows = filtered();
+  const players = d3.rollup(rows, v => ({
+    vs: d3.sum(v, d => d.vs), pos: v[0].pos, wins: v.filter(d => d.w).map(d => d.y), rows: v
+  }), d => d.p);
+  const clubs = d3.rollup(rows, v => ({ vs: d3.sum(v, d => d.vs), rows: v }), d => d.c);
+  const nodes = [
+    ...[...clubs].map(([id, c]) => ({ id, kind: "club", vs: c.vs, rows: c.rows })),
+    ...[...players].map(([id, p]) => ({ id, kind: "player", vs: p.vs, pos: p.pos, wins: p.wins, rows: p.rows })),
+  ];
+  const links = [...d3.rollup(rows, v => v.length, d => d.p, d => d.c)]
+    .flatMap(([p, m]) => [...m].map(([c, n]) => ({ source: p, target: c, n })));
+  return { nodes, links, rows };
+}
+
+function buildMoveGraph() {
+  const edges = d3.rollup(DATA.moves, v => v, d => [d.from, d.to].sort().join("||"));
+  const links = [...edges].map(([k, v]) => { const [a, b] = k.split("||"); return { source: a, target: b, n: v.length, moves: v }; });
+  const ids = new Set(links.flatMap(l => [l.source, l.target]));
+  const ranked = Object.entries(DATA.bridges).sort((a, b) => b[1].b - a[1].b).map(d => d[0]);
+  const nodes = [...ids].map(id => {
+    const arrived = DATA.moves.filter(m => m.to === id), left = DATA.moves.filter(m => m.from === id);
+    const net = arrived.length - left.length;
+    return { id, kind: "bridge", b: DATA.bridges[id]?.b ?? 0, rank: ranked.indexOf(id) + 1, arrived, left, net,
+      role: net >= 3 ? "dest" : net <= -3 ? "launch" : "two", moves: arrived.concat(left) };
+  });
+  return { nodes, links };
+}
+
+const rPlayer = d => 3 + 2.3 * Math.sqrt(d.vs);
+const sClub = d => 9 + 3.1 * Math.sqrt(d.vs);
+const rBridge = d => 4 + 70 * Math.sqrt(d.b);
+function radius(d) { return d.kind === "club" ? sClub(d) / 1.3 : d.kind === "player" ? rPlayer(d) : rBridge(d); }
+
+// ---------- render
+function render() {
+  const isTypes = state.view === "types";
+  document.getElementById("years-group").classList.toggle("disabled", state.view === "moves");
+  document.getElementById("pos-group").classList.toggle("disabled", state.view === "moves");
+  document.getElementById("types-opts").hidden = !isTypes;
+  document.getElementById("types-group").hidden = !isTypes;
+  document.querySelector(".zoom").hidden = isTypes;
+  document.getElementById("hint").textContent = isTypes
+    ? "Hover a dot for details · click to follow a player across years"
+    : "Drag to pan · scroll or pinch to zoom · drag nodes to move them";
+  if (isTypes) {
+    if (sim) sim.stop();
+    gLinks.selectAll("*").remove(); gNodes.selectAll("*").remove();
+    svg.on(".zoom", null);
+    current = { nodes: [], links: [] };
+    lastView = "types";
+    renderTypes();
+    return;
+  }
+  gScatter.selectAll("*").remove();
+  if (lastView === "types") svg.call(zoom).on("dblclick.zoom", null);
+  const isClubs = state.view === "clubs";
+  const prev = new Map(current.nodes.map(d => [d.id, d]));
+  const g = isClubs ? buildClubGraph() : buildMoveGraph();
+  for (const n of g.nodes) { const p = prev.get(n.id); if (p) { n.x = p.x; n.y = p.y; } }
+  current = g;
+
+  if (sim) sim.stop();
+  sim = d3.forceSimulation(g.nodes)
+    .force("link", d3.forceLink(g.links).id(d => d.id).distance(l => isClubs ? 26 + sClub(l.target) : 70).strength(isClubs ? 0.9 : 0.25))
+    .force("charge", d3.forceManyBody().strength(d => d.kind === "club" ? -260 : d.kind === "bridge" ? -140 : -28))
+    .force("collide", d3.forceCollide(d => radius(d) + 2))
+    .force("x", d3.forceX(0).strength(isClubs ? 0.05 : 0.06))
+    .force("y", d3.forceY(0).strength(isClubs ? 0.06 : 0.08))
+    .stop();
+  sim.tick(prev.size ? 120 : 320);
+
+  const link = gLinks.selectAll("line").data(g.links, d => (d.source.id || d.source) + "|" + (d.target.id || d.target));
+  link.exit().remove();
+  link.enter().append("line").attr("class", "link")
+    .merge(link).attr("stroke-width", d => isClubs ? 0.8 + 0.5 * (d.n - 1) : 0.6 + 1.1 * d.n);
+
+  gNodes.selectAll("g.node").remove();
+  const node = gNodes.selectAll("g.node").data(g.nodes, d => d.id).enter().append("g").attr("class", "node")
+    .attr("tabindex", 0).attr("role", "button").attr("aria-label", d => d.id)
+    .on("mouseenter", (e, d) => { showTip(e, d); highlight(d); })
+    .on("mousemove", (e, d) => showTip(e, d))
+    .on("mouseleave", () => { tip.hidden = true; highlight(null); })
+    .on("click", (e, d) => { e.stopPropagation(); select(d.id); })
+    .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(d.id); } })
+    .call(d3.drag()
+      .on("start", (e, d) => { if (!e.active) sim.alphaTarget(0.2).restart(); d.fx = d.x; d.fy = d.y; })
+      .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+      .on("end", (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; }));
+
+  if (isClubs) {
+    node.filter(d => d.kind === "club").append("rect").attr("class", "club")
+      .attr("width", sClub).attr("height", sClub).attr("x", d => -sClub(d) / 2).attr("y", d => -sClub(d) / 2).attr("rx", 2);
+    const pl = node.filter(d => d.kind === "player");
+    pl.append("circle").attr("class", "player").attr("r", rPlayer).style("fill", d => `var(--pos-${d.pos})`);
+    pl.filter(d => d.wins.length).append("circle").attr("class", "ring").attr("r", d => rPlayer(d) + 3);
+    const topClubs = new Set(g.nodes.filter(d => d.kind === "club").sort((a, b) => b.vs - a.vs).slice(0, 12).map(d => d.id));
+    node.filter(d => topClubs.has(d.id)).append("text").attr("class", "club-label").attr("text-anchor", "middle")
+      .attr("dy", d => -sClub(d) / 2 - 5).text(d => d.id);
+    const topPlayers = new Set(g.nodes.filter(d => d.kind === "player").sort((a, b) => b.vs - a.vs).slice(0, 7).map(d => d.id));
+    node.filter(d => topPlayers.has(d.id)).append("text").attr("class", "player-label")
+      .attr("x", d => rPlayer(d) + 4).attr("dy", "0.35em").text(d => d.id.split(" ").slice(-1)[0]);
+  } else {
+    node.append("circle").attr("class", d => "bridge" + (d.role === "two" ? "" : " " + d.role)).attr("r", rBridge);
+    node.filter(d => d.rank && d.rank <= 14).append("text").attr("class", "club-label").attr("text-anchor", "middle")
+      .attr("dy", d => -rBridge(d) - 4).text(d => d.id);
+  }
+
+  sim.on("tick", positions);
+  positions();
+  renderStats(g);
+  renderLegend();
+  renderPanel();
+  document.getElementById("names").innerHTML = g.nodes.map(d => `<option value="${esc(d.id)}">`).join("");
+  if (lastView !== state.view) fit(false);
+  lastView = state.view;
+}
+
+function positions() {
+  gLinks.selectAll("line").attr("x1", d => d.source.x).attr("y1", d => d.source.y).attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+  gNodes.selectAll("g.node").attr("transform", d => `translate(${d.x},${d.y})`);
+}
+
+function fit(animate) {
+  const { width, height } = canvas.getBoundingClientRect();
+  const xs = current.nodes.map(d => d.x), ys = current.nodes.map(d => d.y);
+  if (!xs.length) return;
+  const [x0, x1] = d3.extent(xs), [y0, y1] = d3.extent(ys);
+  const k = Math.min(3, 0.86 / Math.max((x1 - x0 + 60) / width, (y1 - y0 + 60) / height));
+  const t = d3.zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  (animate ? svg.transition().duration(400) : svg).call(zoom.transform, t);
+}
+
+function focusNode(n) {
+  const { width, height } = canvas.getBoundingClientRect();
+  const k = Math.max(1.6, d3.zoomTransform(svg.node()).k);
+  svg.transition().duration(450).call(zoom.transform, d3.zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-n.x, -n.y));
+}
+
+function neighbors(id) {
+  const s = new Set([id]);
+  for (const l of current.links) { if (l.source.id === id) s.add(l.target.id); if (l.target.id === id) s.add(l.source.id); }
+  return s;
+}
+function highlight(d) {
+  const focus = d ? d.id : state.selected;
+  if (!focus) { gNodes.selectAll("g.node").classed("faded", false); gLinks.selectAll("line").classed("faded", false); return; }
+  const nb = neighbors(focus);
+  gNodes.selectAll("g.node").classed("faded", n => !nb.has(n.id));
+  gLinks.selectAll("line").classed("faded", l => l.source.id !== focus && l.target.id !== focus);
+}
+function select(id) {
+  state.selected = id;
+  gNodes.selectAll("g.node").classed("selected", n => n.id === id);
+  highlight(null);
+  renderPanel();
+}
+svg.on("click", () => { if (state.view === "types") { if (state.selected) { state.selected = null; renderTypes(); } return; }
+  if (state.selected) { state.selected = null; gNodes.selectAll("g.node").classed("selected", false); highlight(null); renderPanel(); } });
+
+function showTip(e, d) {
+  const rect = canvas.getBoundingClientRect();
+  let html;
+  if (d.kind === "player") {
+    const yrs = d.rows.map(r => `${r.y} (#${r.rk})`).join(", ");
+    html = `<b>${esc(d.id)}</b><br>${POS_LABEL[d.pos]} · ${fmt1(d.vs)} vote points<br>${yrs}${d.wins.length ? `<br>Won: ${d.wins.join(", ")}` : ""}`;
+  } else if (d.kind === "club") {
+    html = `<b>${esc(d.id)}</b><br>${d.rows.length} nominations · ${fmt1(d.vs)} vote points`;
+  } else {
+    html = `<b>${esc(d.id)}</b><br>${ROLE[d.role]} · ${d.arrived.length} arrived, ${d.left.length} left${d.rank ? `<br>Bridge rank #${d.rank}` : ""}`;
+  }
+  tip.innerHTML = html; tip.hidden = false;
+  const x = e.clientX - rect.left + 14, y = e.clientY - rect.top + 12;
+  tip.style.left = Math.min(x, rect.width - tip.offsetWidth - 8) + "px";
+  tip.style.top = Math.min(y, rect.height - tip.offsetHeight - 8) + "px";
+}
+
+// ---------- side panels
+function renderStats(g) {
+  const el = document.getElementById("stats");
+  if (state.view === "clubs") {
+    const years = new Set(g.rows.map(r => r.y)).size || 1;
+    const total = d3.sum(g.rows, r => r.vs);
+    const clubVs = g.nodes.filter(d => d.kind === "club").sort((a, b) => b.vs - a.vs);
+    const top5 = d3.sum(clubVs.slice(0, 5), d => d.vs);
+    const winners = g.rows.filter(r => r.w).length;
+    el.innerHTML = [
+      [g.rows.length, `nominee-years shown (${state.from}–${state.to})`],
+      [total ? Math.round(100 * top5 / total) + "%" : "–", "of these votes went to the top 5 clubs"],
+      [clubVs[0] ? clubVs[0].id : "–", clubVs[0] ? `took ${Math.round(100 * clubVs[0].vs / total)}% of votes, the most of any club` : ""],
+      [winners, `winners in view, out of ${years} award${years > 1 ? "s" : ""}`],
+    ].map(([b, s]) => `<div class="stat"><b>${esc(String(b))}</b><span>${s}</span></div>`).join("");
+  } else {
+    const top = Object.entries(DATA.bridges).sort((a, b) => b[1].b - a[1].b);
+    const byNet = current.nodes.slice().sort((a, b) => b.net - a.net);
+    const dest = byNet[0], launch = byNet[byNet.length - 1];
+    el.innerHTML = [
+      [DATA.moves.length, `moves by nominees between ${current.nodes.length} clubs, 2012/13–2025/26`],
+      [top[0][0], "is the biggest bridge: it buys from and sells to the most different clubs"],
+      [dest.id, `is the biggest destination: ${dest.arrived.length} nominees arrived, ${dest.left.length} left`],
+      [launch.id, `is the biggest launchpad: ${launch.left.length} nominees left, ${launch.arrived.length} arrived`],
+    ].map(([b, s]) => `<div class="stat"><b>${esc(String(b))}</b><span>${s}</span></div>`).join("");
+  }
+}
+
+function renderLegend() {
+  const el = document.getElementById("legend");
+  if (state.view === "types") {
+    el.innerHTML = (state.colorBy === "type"
+      ? TYPES.map((t, i) => `<span><i class="circ" style="background:var(--type-${i})"></i>${t}</span>`).join("")
+      : POS.map(p => `<span><i class="circ" style="background:var(--pos-${p})"></i>${POS_LABEL[p]}</span>`).join("")) +
+      `<span><i class="ringi"></i>Won the Ballon d'Or</span><span>Size = that year's vote share · arrows = PCA loadings of the original stats</span>`;
+    return;
+  }
+  el.innerHTML = state.view === "clubs"
+    ? `<span><i class="sq"></i>Club (size = vote share won by its nominees)</span>` +
+      POS.map(p => `<span><i class="circ" style="background:var(--pos-${p})"></i>${POS_LABEL[p]}</span>`).join("") +
+      `<span><i class="ringi"></i>Won the Ballon d'Or</span><span>Size = vote points. 1 vote point = 1% of one year's total votes, summed across the selected years</span>`
+    : `<span><i class="circ" style="background:var(--dest)"></i>Destination (3+ more arrivals than departures)</span><span><i class="circ" style="background:var(--launch)"></i>Launchpad (3+ more departures than arrivals)</span><span><i class="circ" style="background:var(--club-fill);border:1px solid var(--muted)"></i>Two-way club</span><span>Size = betweenness (how often a club sits on the shortest path between two others) · line width = number of nominees who moved between the pair</span>`;
+}
+
+function renderPanel() {
+  const el = document.getElementById("panel");
+  const n = current.nodes.find(d => d.id === state.selected);
+  if (!n) { el.innerHTML = state.view === "clubs" ? defaultClubsPanel() : defaultMovesPanel(); bindRows(el); return; }
+  if (n.kind === "player") {
+    const r = n.rows.slice().sort((a, b) => a.y - b.y);
+    const best = d3.min(r, d => d.rk);
+    el.innerHTML = `
+      <div><h2>${esc(n.id)}</h2><p class="sub">${POS_LABEL[n.pos]} · ${r.length} nomination${r.length > 1 ? "s" : ""} in view · player type: ${esc(r[r.length - 1].t)}</p></div>
+      <div class="kv"><div><b>${fmt1(n.vs)}</b><span>vote points</span></div><div><b>#${best}</b><span>best rank</span></div><div><b>${n.wins.length}</b><span>wins</span></div></div>
+      <div class="list">${r.map(d => `
+        <button type="button" class="row" data-go="${esc(d.c)}"><span class="yr">${d.y}</span>
+          <span>#${d.rk} · ${esc(d.c)}${d.w ? '<span class="badge">Winner</span>' : ""}
+            <small>${d.g} goals · ${d.a} assists · ${d.min.toLocaleString()} min${d.ucl ? " · UCL win" : ""}${d.lg ? " · league title" : ""}${d.intl ? " · intl trophy" : ""}${d.tm ? ` · ${d.tm} nominated teammate${d.tm > 1 ? "s" : ""}` : ""}</small></span>
+          <span class="val">${fmt1(d.vs)}%</span></button>`).join("")}</div>
+      <p class="sub">Vote % = share of that year's total votes. Vote points add these up across years. Click a row to jump to the club.</p>`;
+  } else if (n.kind === "club") {
+    const byP = d3.rollups(n.rows, v => ({ vs: d3.sum(v, d => d.vs), yrs: v.map(d => d.y), w: v.filter(d => d.w).length }), d => d.p)
+      .sort((a, b) => b[1].vs - a[1].vs);
+    const total = d3.sum(filtered(), d => d.vs);
+    el.innerHTML = `
+      <div><h2>${esc(n.id)}</h2><p class="sub">${state.from}–${state.to} · ${byP.length} different nominees</p></div>
+      <div class="kv"><div><b>${n.rows.length}</b><span>nominations</span></div><div><b>${Math.round(100 * n.vs / total)}%</b><span>of all votes</span></div><div><b>${d3.sum(byP, d => d[1].w)}</b><span>wins</span></div></div>
+      <div class="list">${byP.map(([p, d]) => `
+        <button type="button" class="row" data-go="${esc(p)}"><span class="yr">${d.yrs.length}×</span>
+          <span>${esc(p)}${d.w ? `<span class="badge">${d.w} win${d.w > 1 ? "s" : ""}</span>` : ""}<small>${d.yrs.join(", ")}</small></span>
+          <span class="val">${fmt1(d.vs)}</span></button>`).join("")}</div>
+      <p class="sub">Right column = vote points (each year's vote %, added up).</p>`;
+  } else {
+    const moveRows = (list, key) => list.length ? list.map(m => `
+        <button type="button" class="row" data-go="${esc(m[key])}"><span class="yr">${key === "from" ? "from" : "to"}</span>
+          <span>${esc(m.player)}<small>${esc(m.from)} → ${esc(m.to)}</small></span><span class="val"></span></button>`).join("")
+      : `<div class="row"><span></span><span><small>None in the data</small></span><span></span></div>`;
+    el.innerHTML = `
+      <div><h2>${esc(n.id)}</h2><p class="sub">${ROLE[n.role]}${n.rank ? ` · bridge rank #${n.rank} of ${Object.keys(DATA.bridges).length}` : ""}</p></div>
+      <div class="kv"><div><b>${n.arrived.length}</b><span>arrived</span></div><div><b>${n.left.length}</b><span>left</span></div><div><b>${n.net > 0 ? "+" : ""}${n.net}</b><span>net</span></div></div>
+      <div class="listhead">Arrived from</div>
+      <div class="list">${moveRows(n.arrived, "from")}</div>
+      <div class="listhead">Left for</div>
+      <div class="list">${moveRows(n.left, "to")}</div>
+      <p class="sub">Moves cover each nominee's whole career in the data (2012/13–2025/26), before and after their nomination. Click a row to jump to the other club.</p>`;
+  }
+  bindRows(el);
+}
+
+function defaultClubsPanel() {
+  const clubs = current.nodes.filter(d => d.kind === "club").sort((a, b) => b.vs - a.vs).slice(0, 8);
+  const total = d3.sum(filtered(), d => d.vs);
+  return `<div><h2>Top clubs</h2><p class="sub">Share of all votes, ${state.from}–${state.to}. Click a club or any node for details.</p></div>
+    <div class="list">${clubs.map((c, i) => `
+      <button type="button" class="row" data-go="${esc(c.id)}"><span class="yr">${i + 1}</span><span>${esc(c.id)}<small>${c.rows.length} nominations</small></span>
+      <span class="val">${Math.round(100 * c.vs / total)}%</span></button>`).join("")}</div>
+    <p class="sub">Across 2013–2025, five clubs took 80% of all votes. In the regression, each extra nominated teammate added about half a point of vote share.</p>`;
+}
+function defaultMovesPanel() {
+  const top = Object.entries(DATA.bridges).sort((a, b) => b[1].b - a[1].b).slice(0, 6);
+  const routes = d3.rollups(DATA.moves, v => v.map(m => m.player), m => m.from + " → " + m.to)
+    .filter(d => d[1].length >= 3).sort((a, b) => b[1].length - a[1].length);
+  return `<div><h2>How to read it</h2></div>
+    <ul class="howto">
+      <li>A <b>line</b> joins two clubs when a past or future nominee played 900+ minutes for one and then the other.</li>
+      <li><b>Color</b> is direction. Blue clubs mostly <b>receive</b> nominees (PSG, Milan, Man United). Orange clubs mostly <b>send them on</b> (Dortmund, Monaco).</li>
+      <li><b>Size</b> is betweenness: big clubs connect many different parts of the network, because they buy from and sell to many different clubs.</li>
+    </ul>
+    <div class="listhead">Busiest routes (3+ nominees)</div>
+    <div class="list">${routes.map(([r, ps]) => `
+      <div class="row"><span class="yr">${ps.length}×</span><span>${esc(r)}<small>${ps.map(esc).join(", ")}</small></span><span class="val"></span></div>`).join("")}</div>
+    <div class="listhead">Biggest bridges</div>
+    <div class="list">${top.map(([c, d], i) => `
+      <button type="button" class="row" data-go="${esc(c)}"><span class="yr">${i + 1}</span><span>${esc(c)}<small>${d.moves} moves · ${d.deg} linked clubs</small></span>
+      <span class="val">${pct(d.b)}</span></button>`).join("")}</div>
+    <p class="sub">Share of all shortest routes between clubs that pass through this club.</p>`;
+}
+function bindRows(el) {
+  el.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
+    const n = current.nodes.find(d => d.id === b.dataset.go);
+    if (n) { select(n.id); focusNode(n); }
+  }));
+}
+// ---------- player-type map (PCA + k-means)
+function typeColor(d) {
+  return state.colorBy === "type" ? `var(--type-${TYPES.indexOf(d.t)})` : `var(--pos-${d.pos})`;
+}
+function typeRows() {
+  return filtered().filter(d => state.types.has(d.t));
+}
+function renderTypes() {
+  gScatter.selectAll("*").remove();
+  const rows = typeRows();
+  const { width, height } = canvas.getBoundingClientRect();
+  const m = { l: 58, r: 22, t: 22, b: 52 };
+  const all = DATA.nominees;
+  const x = d3.scaleLinear().domain(d3.extent(all, d => d.x)).nice().range([m.l, width - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent(all, d => d.yy)).nice().range([height - m.b, m.t]);
+  const [e1, e2] = DATA.pca.evr;
+
+  gScatter.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.b})`).call(d3.axisBottom(x).ticks(6).tickSizeOuter(0));
+  gScatter.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSizeOuter(0));
+  gScatter.append("line").attr("class", "zero").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", height - m.b);
+  gScatter.append("line").attr("class", "zero").attr("y1", y(0)).attr("y2", y(0)).attr("x1", m.l).attr("x2", width - m.r);
+  gScatter.append("text").attr("class", "axis-title").attr("x", width - m.r).attr("y", height - 12).attr("text-anchor", "end")
+    .text(`PC1: overall attacking output (${Math.round(100 * e1)}% of variation) →`);
+  gScatter.append("text").attr("class", "axis-title").attr("transform", `translate(16,${m.t}) rotate(-90)`).attr("text-anchor", "end")
+    .text(`PC2: scorer ↑ vs. creator ↓ (${Math.round(100 * e2)}%)`);
+
+  const r = d => 3 + 1.7 * Math.sqrt(d.vs);
+  const sel = state.selected;
+  const dots = gScatter.append("g");
+  const sorted = rows.slice().sort((a, b) => b.vs - a.vs);
+  dots.selectAll("circle.dot").data(sorted).enter().append("circle").attr("class", "dot")
+    .attr("cx", d => x(d.x)).attr("cy", d => y(d.yy)).attr("r", r)
+    .style("fill", typeColor).style("opacity", d => sel ? (d.p === sel ? 1 : 0.13) : 0.85)
+    .on("mouseenter", (e, d) => showDotTip(e, d)).on("mousemove", (e, d) => showDotTip(e, d))
+    .on("mouseleave", () => { tip.hidden = true; })
+    .on("click", (e, d) => { e.stopPropagation(); state.selected = d.p; renderTypes(); });
+  const ringed = rows.filter(d => d.w && (!sel || d.p === sel));
+  dots.selectAll("circle.dot-ring").data(ringed).enter().append("circle").attr("class", "dot-ring")
+    .attr("cx", d => x(d.x)).attr("cy", d => y(d.yy)).attr("r", d => r(d) + 2.5);
+  const labelled = sel ? rows.filter(d => d.p === sel) : rows.filter(d => d.w);
+  dots.selectAll("text").data(labelled).enter().append("text").attr("class", "dot-label")
+    .attr("x", d => x(d.x) + r(d) + 4).attr("y", d => y(d.yy) - 2)
+    .text(d => (sel ? "" : d.p.split(" ").slice(-1)[0] + " ") + "’" + String(d.y).slice(2));
+
+  if (state.arrows) {
+    const L = Object.entries(DATA.pca.loadings);
+    const maxLen = d3.max(L, ([, v]) => Math.hypot(v[0], v[1]));
+    const reach = 0.92 * Math.min(Math.abs(x.domain()[1]), Math.abs(y.domain()[1]), Math.abs(y.domain()[0]));
+    const k = reach / maxLen;
+    const ga = gScatter.append("g");
+    const placed = [];
+    for (const [stat, [l1, l2]] of L.sort((a, b) => b[1][1] - a[1][1])) {
+      const g = ga.append("g").attr("class", "arrow");
+      const x2 = x(l1 * k), y2 = y(l2 * k);
+      g.append("line").attr("x1", x(0)).attr("y1", y(0)).attr("x2", x2).attr("y2", y2).attr("marker-end", "url(#arrowhead)");
+      const ang = Math.atan2(y2 - y(0), x2 - x(0));
+      const lx = x2 + 8 * Math.cos(ang);
+      let ly = y2 + 8 * Math.sin(ang) + 4;
+      // nudge labels of near-parallel arrows apart so they don't overprint
+      while (placed.some(([px, py]) => Math.abs(px - lx) < 90 && Math.abs(py - ly) < 14)) ly += 14;
+      placed.push([lx, ly]);
+      g.append("text").attr("x", lx).attr("y", ly)
+        .attr("text-anchor", Math.cos(ang) < -0.2 ? "end" : Math.cos(ang) > 0.2 ? "start" : "middle")
+        .text(STAT_LABEL[stat] || stat);
+    }
+  }
+  renderTypeStats(rows);
+  renderLegend();
+  renderTypePanel(rows);
+  document.getElementById("names").innerHTML = [...new Set(DATA.nominees.map(d => d.p))].sort()
+    .map(p => `<option value="${esc(p)}">`).join("");
+}
+
+function showDotTip(e, d) {
+  const rect = canvas.getBoundingClientRect();
+  tip.innerHTML = `<b>${esc(d.p)}</b> · ${d.y}<br>${esc(d.c)} · ${POS_LABEL[d.pos]}<br>${esc(d.t)}<br>` +
+    `#${d.rk} · ${fmt1(d.vs)}% of votes<br>${d.g} goals · ${d.a} assists · ${d.min.toLocaleString()} min`;
+  tip.hidden = false;
+  const tx = e.clientX - rect.left + 14, ty = e.clientY - rect.top + 12;
+  tip.style.left = Math.min(tx, rect.width - tip.offsetWidth - 8) + "px";
+  tip.style.top = Math.min(ty, rect.height - tip.offsetHeight - 8) + "px";
+}
+
+function renderTypeStats(rows) {
+  const winners = rows.filter(d => d.w);
+  const ca = rows.filter(d => d.t === TYPES[0]);
+  const [e1, e2] = DATA.pca.evr;
+  document.getElementById("stats").innerHTML = [
+    [rows.length, `nominee-years shown (${state.from}–${state.to})`],
+    [rows.length ? Math.round(100 * ca.length / rows.length) + "%" : "–", "of the nominees shown are Complete attackers"],
+    [`${winners.filter(d => d.t === TYPES[0]).length} of ${winners.length}`, "winners shown are Complete attackers"],
+    [Math.round(100 * (e1 + e2)) + "%", "of the variation in ten stats is captured by this map"],
+  ].map(([b, t]) => `<div class="stat"><b>${esc(String(b))}</b><span>${t}</span></div>`).join("");
+}
+
+function renderTypePanel(rows) {
+  const el = document.getElementById("panel");
+  const sel = state.selected;
+  if (sel) {
+    const r = DATA.nominees.filter(d => d.p === sel).sort((a, b) => a.y - b.y);
+    el.innerHTML = `
+      <div><h2>${esc(sel)}</h2><p class="sub">${POS_LABEL[r[0].pos]} · ${r.length} nomination${r.length > 1 ? "s" : ""} in total</p></div>
+      <div class="list">${r.map(d => `
+        <div class="row"><span class="yr">${d.y}</span>
+          <span>#${d.rk} · ${esc(d.c)}${d.w ? '<span class="badge">Winner</span>' : ""}
+            <small>${esc(d.t)} · ${d.g} goals · ${d.a} assists · ${d.min.toLocaleString()} min</small></span>
+          <span class="val">${fmt1(d.vs)}%</span></div>`).join("")}</div>
+      <p class="sub">The highlighted dots are this player’s nominations. A player can change type from year to year. Click empty space to clear.</p>`;
+    return;
+  }
+  const byType = TYPES.map((t, i) => {
+    const v = rows.filter(d => d.t === t);
+    return { t, i, n: v.length, avg: v.length ? d3.mean(v, d => d.vs) : 0, w: v.filter(d => d.w).length };
+  });
+  el.innerHTML = `
+    <div><h2>How to read it</h2></div>
+    <ul class="howto">
+      <li>Each <b>dot</b> is one nominee in one year. Size = vote share; gold ring = winner.</li>
+      <li><b>Right</b> = more overall attacking output (PC1). <b>Up</b> = more of a scorer, <b>down</b> = more of a creator (PC2).</li>
+      <li><b>Arrows</b> show which way each original stat pulls a player on the map. Longer arrows matter more.</li>
+      <li><b>Colors</b> are the four types k-means found. Switch to <b>Position</b> to see how far the types match positions.</li>
+    </ul>
+    <div class="listhead">Player types in view</div>
+    <div class="list">${byType.map(d => `
+      <div class="row"><span class="yr"><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--type-${d.i})"></span></span>
+        <span>${esc(d.t)}<small>${d.n} nominee-years · ${d.w} winner${d.w === 1 ? "" : "s"}</small></span>
+        <span class="val">${fmt1(d.avg)}% avg</span></div>`).join("")}</div>
+    <p class="sub">Try searching for Luka Modrić or Rodri: the two winners outside the attacking groups.</p>`;
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+
+render();
+window.addEventListener("resize", () => state.view === "types" ? renderTypes() : fit(false));
+</script>

@@ -1,0 +1,17 @@
+model,term,coef,p
+"Full, excl. Messi & Ronaldo",PC1,1.0418,0.0002
+"Full, excl. Messi & Ronaldo",ucl_win,1.8147,0.1425
+"Full, excl. Messi & Ronaldo",league_title,0.4896,0.3543
+"Full, excl. Messi & Ronaldo",intl_trophy,2.2592,0.0147
+"Full, excl. Messi & Ronaldo",nominated_teammates,0.4116,0.0279
+"Full, log(vote %)",PC1,0.4178,0.0
+"Full, log(vote %)",ucl_win,0.3431,0.2276
+"Full, log(vote %)",league_title,0.2597,0.0904
+"Full, log(vote %)",intl_trophy,1.0957,0.0
+"Full, log(vote %)",nominated_teammates,0.1589,0.0029
+Full + post2022×UCL,PC1,2.3149,0.0
+Full + post2022×UCL,ucl_win,2.5181,0.1586
+Full + post2022×UCL,league_title,0.0277,0.9702
+Full + post2022×UCL,intl_trophy,4.3323,0.0032
+Full + post2022×UCL,nominated_teammates,0.4915,0.0343
+Full + post2022×UCL,post2022:ucl_win,0.6146,0.7701

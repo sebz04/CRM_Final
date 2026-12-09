@@ -1,0 +1,284 @@
+player_id,from,to,player
+2514,Bayern,Man United,Bastian Schweinsteiger
+3455,PSG,Man United,Zlatan Ibrahimović
+3455,Man United,Milan,Zlatan Ibrahimović
+4380,Man United,Fenerbahce,Robin van Persie
+4380,Fenerbahce,Feyenoord Rotterdam,Robin van Persie
+5023,Juventus,PSG,Gianluigi Buffon
+5023,PSG,Juventus,Gianluigi Buffon
+8198,Real Madrid,Juventus,Cristiano Ronaldo
+8198,Juventus,Man United,Cristiano Ronaldo
+14132,Real Madrid,Beşiktaş Jimnastik Kulübü,Pepe
+14132,Beşiktaş Jimnastik Kulübü,Porto,Pepe
+16306,Real Madrid,Man United,Casemiro
+22068,Bayern,Fiorentina,Franck Ribéry
+22068,Fiorentina,US Salernitana 1919,Franck Ribéry
+25557,Real Madrid,PSG,Sergio Ramos
+25557,PSG,Sevilla,Sergio Ramos
+27992,Real Madrid,Milan,Luka Modrić
+28003,Barcelona,PSG,Lionel Messi
+28396,Man City,Roma,Edin Džeko
+28396,Roma,Inter,Edin Džeko
+28396,Inter,Fenerbahce,Edin Džeko
+29241,PSG,Chelsea,Thiago Silva
+29241,Chelsea,Porto,Thiago Silva
+31909,Bayern,Real Madrid,Toni Kroos
+32467,Sevilla,Barcelona,Ivan Rakitić
+32467,Barcelona,Sevilla,Ivan Rakitić
+34572,Bayern,Juventus,Mario Mandžukić
+35664,Real Madrid,Arsenal,Mesut Özil
+35664,Arsenal,Fenerbahce,Mesut Özil
+36139,Twente Enschede,Southampton,Dušan Tadić
+36139,Southampton,Ajax,Dušan Tadić
+36139,Ajax,Fenerbahce,Dušan Tadić
+37647,Lille,Olympique Marseille,Dimitri Payet
+37647,Olympique Marseille,West Ham United,Dimitri Payet
+37647,West Ham United,Olympique Marseille,Dimitri Payet
+37666,Juventus,Bayern,Arturo Vidal
+37666,Bayern,Barcelona,Arturo Vidal
+37666,Barcelona,Inter,Arturo Vidal
+38253,Dortmund,Bayern,Robert Lewandowski
+38253,Bayern,Barcelona,Robert Lewandowski
+39152,Atlético,Monaco,Radamel Falcao
+39152,Monaco,Man United,Radamel Falcao
+39152,Man United,Monaco,Radamel Falcao
+39152,Monaco,Galatasaray,Radamel Falcao
+39152,Galatasaray,Rayo Vallecano,Radamel Falcao
+39153,Real Madrid,Napoli,Gonzalo Higuaín
+39153,Napoli,Juventus,Gonzalo Higuaín
+39153,Juventus,Milan,Gonzalo Higuaín
+39153,Milan,Juventus,Gonzalo Higuaín
+39381,Tottenham,Real Madrid,Gareth Bale
+39381,Real Madrid,Tottenham,Gareth Bale
+39728,Dortmund,Bayern,Mats Hummels
+39728,Bayern,Dortmund,Mats Hummels
+39728,Dortmund,Roma,Mats Hummels
+39983,Juventus,Milan,Leonardo Bonucci
+39983,Milan,Juventus,Leonardo Bonucci
+40433,Barcelona,Arsenal,Alexis Sánchez
+40433,Arsenal,Man United,Alexis Sánchez
+40433,Man United,Inter,Alexis Sánchez
+40433,Inter,Olympique Marseille,Alexis Sánchez
+40433,Olympique Marseille,Inter,Alexis Sánchez
+40433,Inter,Sevilla,Alexis Sánchez
+44352,Liverpool,Barcelona,Luis Suárez
+44352,Barcelona,Atlético,Luis Suárez
+44779,Atlético,Chelsea,Diego Costa
+44779,Chelsea,Atlético,Diego Costa
+44779,Atlético,Wolverhampton Wanderers,Diego Costa
+45026,Sporting CP,Wolverhampton Wanderers,Rui Patrício
+45026,Wolverhampton Wanderers,Roma,Rui Patrício
+45320,Real Madrid,Man United,Ángel Di María
+45320,Man United,PSG,Ángel Di María
+45320,PSG,Juventus,Ángel Di María
+45320,Juventus,Benfica,Ángel Di María
+48280,Napoli,PSG,Edinson Cavani
+48280,PSG,Man United,Edinson Cavani
+48280,Man United,Valencia,Edinson Cavani
+48859,VfL Wolfsburg,Lille,Simon Kjær
+48859,Lille,Fenerbahce,Simon Kjær
+48859,Fenerbahce,Sevilla,Simon Kjær
+48859,Sevilla,Milan,Simon Kjær
+49499,PSV Eindhoven,Newcastle United,Georginio Wijnaldum
+49499,Newcastle United,Liverpool,Georginio Wijnaldum
+49499,Liverpool,PSG,Georginio Wijnaldum
+49499,PSG,Roma,Georginio Wijnaldum
+50202,Chelsea,Real Madrid,Eden Hazard
+53622,Dortmund,Man City,İlkay Gündoğan
+53622,Man City,Barcelona,İlkay Gündoğan
+53622,Barcelona,Man City,İlkay Gündoğan
+53622,Man City,Galatasaray,İlkay Gündoğan
+54928,Atlético,Inter,Diego Godín
+54928,Inter,Cagliari Calcio,Diego Godín
+56416,PSV Eindhoven,Napoli,Dries Mertens
+56416,Napoli,Galatasaray,Dries Mertens
+57500,Chelsea,Atlético,Cesar Azpilicueta
+57500,Atlético,Sevilla,Cesar Azpilicueta
+58864,AS Saint-Étienne,Dortmund,Pierre-Emerick Aubameyang
+58864,Dortmund,Arsenal,Pierre-Emerick Aubameyang
+58864,Arsenal,Barcelona,Pierre-Emerick Aubameyang
+58864,Barcelona,Chelsea,Pierre-Emerick Aubameyang
+58864,Chelsea,Olympique Marseille,Pierre-Emerick Aubameyang
+59377,Man United,Fiorentina,David de Gea
+68290,Barcelona,PSG,Neymar
+74842,Dortmund,Bayern,Mario Götze
+74842,Bayern,Dortmund,Mario Götze
+74842,Dortmund,PSV Eindhoven,Mario Götze
+74842,PSV Eindhoven,Eintracht Frankfurt,Mario Götze
+74857,Borussia Mönchengladbach,Barcelona,Marc-André ter Stegen
+80444,Liverpool,Barcelona,Philippe Coutinho
+80444,Barcelona,Bayern,Philippe Coutinho
+80444,Bayern,Aston Villa,Philippe Coutinho
+85288,Málaga CF,Real Madrid,Isco
+85288,Real Madrid,Sevilla,Isco
+85288,Sevilla,Real Betis,Isco
+86202,VfB Stuttgart,Roma,Antonio Rüdiger
+86202,Roma,Chelsea,Antonio Rüdiger
+86202,Chelsea,Real Madrid,Antonio Rüdiger
+88103,Porto,Monaco,James Rodríguez
+88103,Monaco,Real Madrid,James Rodríguez
+88103,Real Madrid,Bayern,James Rodríguez
+88103,Bayern,Everton,James Rodríguez
+88103,Everton,Olympiakos Syndesmos Filathlon Peiraios,James Rodríguez
+88755,SV Werder Bremen,VfL Wolfsburg,Kevin De Bruyne
+88755,VfL Wolfsburg,Man City,Kevin De Bruyne
+88755,Man City,Napoli,Kevin De Bruyne
+91845,Hamburger SV,Leverkusen,Son Heung-min
+91845,Leverkusen,Tottenham,Son Heung-min
+93128,KRC Genk,Napoli,Kalidou Koulibaly
+93128,Napoli,Chelsea,Kalidou Koulibaly
+96341,West Bromwich Albion,Everton,Romelu Lukaku
+96341,Everton,Man United,Romelu Lukaku
+96341,Man United,Inter,Romelu Lukaku
+96341,Inter,Chelsea,Romelu Lukaku
+96341,Chelsea,Inter,Romelu Lukaku
+96341,Inter,Roma,Romelu Lukaku
+96341,Roma,Napoli,Romelu Lukaku
+102017,Hellas Verona,Napoli,Jorginho
+102017,Napoli,Chelsea,Jorginho
+102017,Chelsea,Arsenal,Jorginho
+105470,Roma,Liverpool,Alisson
+108390,Atlético,Chelsea,Thibaut Courtois
+108390,Chelsea,Real Madrid,Thibaut Courtois
+111455,Borussia Mönchengladbach,Arsenal,Granit Xhaka
+111455,Arsenal,Leverkusen,Granit Xhaka
+111455,Leverkusen,Sunderland AFC,Granit Xhaka
+111873,Arsenal,Aston Villa,Emiliano Martínez
+121483,Rio Ave,Benfica,Jan Oblak
+121483,Benfica,Atlético,Jan Oblak
+122153,Juventus,Man United,Paul Pogba
+125781,Real Sociedad,Atlético,Antoine Griezmann
+125781,Atlético,Barcelona,Antoine Griezmann
+125781,Barcelona,Atlético,Antoine Griezmann
+126414,Hamburger SV,Leverkusen,Hakan Çalhanoğlu
+126414,Leverkusen,Milan,Hakan Çalhanoğlu
+126414,Milan,Inter,Hakan Çalhanoğlu
+131789,TSG 1899 Hoffenheim,Liverpool,Roberto Firmino
+132098,Tottenham,Bayern,Harry Kane
+134425,Liverpool,Man City,Raheem Sterling
+134425,Man City,Chelsea,Raheem Sterling
+138927,Leverkusen,Real Madrid,Dani Carvajal
+139208,Groningen,Celtic,Virgil van Dijk
+139208,Celtic,Southampton,Virgil van Dijk
+139208,Southampton,Liverpool,Virgil van Dijk
+148455,Fiorentina,Roma,Mohamed Salah
+148455,Roma,Liverpool,Mohamed Salah
+164770,Real Madrid,Man United,Raphaël Varane
+171424,Leicester City,Man City,Riyad Mahrez
+177467,RCD Espanyol Barcelona,Villarreal CF,Gerard Moreno
+181375,Utrecht,Eintracht Frankfurt,Sébastien Haller
+181375,Eintracht Frankfurt,West Ham United,Sébastien Haller
+181375,West Ham United,Ajax,Sébastien Haller
+181375,Ajax,Dortmund,Sébastien Haller
+181375,Dortmund,Utrecht,Sébastien Haller
+181767,Roma,PSG,Marquinhos
+182712,Valencia,Inter,João Cancelo
+182712,Inter,Juventus,João Cancelo
+182712,Juventus,Man City,João Cancelo
+182712,Man City,Barcelona,João Cancelo
+182906,Lille,Milan,Mike Maignan
+193082,Benfica,Leverkusen,Álex Grimaldo
+197838,Leicester City,US Cremonese,Jamie Vardy
+200512,Southampton,Liverpool,Sadio Mané
+200512,Liverpool,Bayern,Sadio Mané
+206050,Palermo,Juventus,Paulo Dybala
+206050,Juventus,Roma,Paulo Dybala
+207834,Girona,Sevilla,Yassine Bounou
+225083,SM Caen,Leicester City,N'Golo Kanté
+225083,Leicester City,Chelsea,N'Golo Kanté
+225083,Chelsea,Fenerbahce,N'Golo Kanté
+225693,Monaco,Liverpool,Fabinho
+234509,Ajax,Inter,André Onana
+234509,Inter,Man United,André Onana
+234509,Man United,Trabzonspor,André Onana
+240306,Udinese Calcio,UC Sampdoria,Bruno Fernandes
+240306,UC Sampdoria,Sporting CP,Bruno Fernandes
+240306,Sporting CP,Man United,Bruno Fernandes
+241641,Monaco,Man City,Bernardo Silva
+255942,Cagliari Calcio,Inter,Nicolò Barella
+258004,Benfica,Man City,Rúben Dias
+270541,1.Köln,Amiens SC,Serhou Guirassy
+270541,Amiens SC,Stade Rennais,Serhou Guirassy
+270541,Stade Rennais,VfB Stuttgart,Serhou Guirassy
+270541,VfB Stuttgart,Dortmund,Serhou Guirassy
+288230,Stade Rennais,Dortmund,Ousmane Dembélé
+288230,Dortmund,Barcelona,Ousmane Dembélé
+288230,Barcelona,PSG,Ousmane Dembélé
+288255,Ajax,Man United,Donny van de Beek
+288255,Man United,Girona,Donny van de Beek
+293385,Leipzig,Barcelona,Dani Olmo
+314353,Liverpool,Real Madrid,Trent Alexander-Arnold
+315858,Milan,PSG,Gianluigi Donnarumma
+315858,PSG,Man City,Gianluigi Donnarumma
+315969,Man United,Napoli,Scott McTominay
+316264,SC Heerenveen,Vitesse Arnhem,Martin Ødegaard
+316264,Vitesse Arnhem,Real Sociedad,Martin Ødegaard
+316264,Real Sociedad,Arsenal,Martin Ødegaard
+321528,Sparta Rotterdam,SC Heerenveen,Denzel Dumfries
+321528,SC Heerenveen,PSV Eindhoven,Denzel Dumfries
+321528,PSV Eindhoven,Inter,Denzel Dumfries
+325443,Sporting CP,Arsenal,Viktor Gyökeres
+326031,Ajax,Juventus,Matthijs de Ligt
+326031,Juventus,Bayern,Matthijs de Ligt
+326031,Bayern,Man United,Matthijs de Ligt
+326330,Ajax,Barcelona,Frenkie de Jong
+342229,Monaco,PSG,Kylian Mbappé
+342229,PSG,Real Madrid,Kylian Mbappé
+343537,Dnipro Dnipropetrovsk (-2020),SC Dnipro-1,Artem Dovbyk
+343537,SC Dnipro-1,Girona,Artem Dovbyk
+343537,Girona,Roma,Artem Dovbyk
+344381,PSG,Leipzig,Christopher Nkunku
+344381,Leipzig,Chelsea,Christopher Nkunku
+344381,Chelsea,Milan,Christopher Nkunku
+346483,Vitesse Arnhem,Chelsea,Mason Mount
+346483,Chelsea,Man United,Mason Mount
+350219,Real Betis,Napoli,Fabián Ruiz
+350219,Napoli,PSG,Fabián Ruiz
+357164,Lille,Milan,Rafael Leão
+357498,Fiorentina,Juventus,Dušan Vlahović
+357565,Villarreal CF,Atlético,Rodri
+357565,Atlético,Man City,Rodri
+357662,West Ham United,Arsenal,Declan Rice
+369081,Deportivo de La Coruña,Real Madrid,Federico Valverde
+398073,Real Madrid,Dortmund,Achraf Hakimi
+398073,Dortmund,Inter,Achraf Hakimi
+398073,Inter,PSG,Achraf Hakimi
+401923,Royal Charleroi Sporting Club,Lille,Victor Osimhen
+401923,Lille,Napoli,Victor Osimhen
+401923,Napoli,Galatasaray,Victor Osimhen
+406040,Fulham,Leicester City,Ademola Lookman
+406040,Leicester City,Atalanta BC,Ademola Lookman
+406040,Atalanta BC,Atlético,Ademola Lookman
+411295,Vitória Guimarães SC,Sporting CP,Raphinha
+411295,Sporting CP,Stade Rennais,Raphinha
+411295,Stade Rennais,Leeds United,Raphinha
+411295,Leeds United,Barcelona,Raphinha
+418560,Dortmund,Man City,Erling Haaland
+462250,Benfica,Atlético,João Félix
+462250,Atlético,Chelsea,João Félix
+462250,Chelsea,Barcelona,João Félix
+462250,Barcelona,Milan,João Félix
+475959,Leipzig,Man City,Joško Gvardiol
+480692,Porto,Liverpool,Luis Díaz
+480692,Liverpool,Bayern,Luis Díaz
+487469,Porto,PSG,Vitinha
+487969,Nantes,Eintracht Frankfurt,Randal Kolo Muani
+487969,Eintracht Frankfurt,PSG,Randal Kolo Muani
+487969,PSG,Juventus,Randal Kolo Muani
+487969,Juventus,Tottenham,Randal Kolo Muani
+495666,AS Saint-Étienne,OGC Nice,William Saliba
+495666,OGC Nice,Olympique Marseille,William Saliba
+495666,Olympique Marseille,Arsenal,William Saliba
+502670,Rubin Kazan,Napoli,Khvicha Kvaratskhelia
+502670,Napoli,PSG,Khvicha Kvaratskhelia
+503482,Fenerbahce,Napoli,Kim Min-jae
+503482,Napoli,Bayern,Kim Min-jae
+534033,Brighton & Hove Albion,Liverpool,Alexis Mac Allister
+546543,Benfica,Liverpool,Darwin Núñez
+566723,Crystal Palace,Bayern,Michael Olise
+576024,Man City,Atlético,Julián Álvarez
+581678,Dortmund,Real Madrid,Jude Bellingham
+598577,Leverkusen,Liverpool,Florian Wirtz
+616341,Sporting CP,PSG,Nuno Mendes
+670681,Benfica,PSG,João Neves
+914562,Stade Rennais,PSG,Désiré Doué

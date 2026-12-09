@@ -1,0 +1,782 @@
+<title>Ballon d'Or Vote Network</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: scoreboard-style header, toolbar, then network canvas beside a detail panel (stacks on phones) */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #172033;
+  --muted: #5b6474;
+  --line: #d6dbe3;
+  --edge: #c3cad5;
+  --gold: #a87412;
+  --gold-soft: #f3e6c8;
+  --accent: #1f5fae;
+  --pos-Attack: #2a78d6;
+  --pos-Midfield: #eb6834;
+  --pos-Defender: #1baf7a;
+  --pos-Goalkeeper: #6250d6;
+  --club-fill: #eef1f5;
+  --dest: #1f6fd1;
+  --launch: #d4582a;
+  --type-0: #2a78d6;
+  --type-1: #eb6834;
+  --type-2: #1baf7a;
+  --type-3: #d99400;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141b; --surface: #171d26; --ink: #e7eaf0; --muted: #9aa3b2; --line: #2a3240;
+    --edge: #3a4454; --gold: #d9a93a; --gold-soft: #3a2f17; --accent: #6fa8f0;
+    --pos-Attack: #3987e5; --pos-Midfield: #d95926; --pos-Defender: #199e70; --pos-Goalkeeper: #9085e9;
+    --club-fill: #222a36; --dest: #4f95ea; --launch: #e0743f; --type-0: #3987e5; --type-1: #d95926; --type-2: #199e70; --type-3: #c98500; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141b; --surface: #171d26; --ink: #e7eaf0; --muted: #9aa3b2; --line: #2a3240;
+  --edge: #3a4454; --gold: #d9a93a; --gold-soft: #3a2f17; --accent: #6fa8f0;
+  --pos-Attack: #3987e5; --pos-Midfield: #d95926; --pos-Defender: #199e70; --pos-Goalkeeper: #9085e9;
+  --club-fill: #222a36; --dest: #4f95ea; --launch: #e0743f; --type-0: #3987e5; --type-1: #d95926; --type-2: #199e70; --type-3: #c98500; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+}
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 18px;
+}
+header { display: grid; gap: 6px; }
+.eyebrow {
+  font-family: var(--font-data); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 5vw, 52px); line-height: 1;
+  margin: 0; letter-spacing: 0.01em; text-wrap: balance;
+}
+h1 em { font-style: normal; color: var(--gold); }
+.lede { margin: 0; color: var(--muted); max-width: 68ch; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.group > .lbl { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button {
+  border: 0; background: transparent; color: var(--ink); font: 500 14px var(--font-body); padding: 7px 12px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); border-radius: 999px; padding: 5px 10px; font: 500 13px var(--font-body); cursor: pointer;
+}
+.chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+.chip[aria-pressed="false"] { opacity: 0.45; }
+select, input[type="search"] {
+  font: 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 8px;
+}
+input[type="search"] { width: 200px; max-width: 100%; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ghost { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 8px; padding: 6px 10px; font: 13px var(--font-body); cursor: pointer; }
+.disabled { opacity: 0.4; pointer-events: none; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.stat { border-top: 2px solid var(--ink); padding-top: 6px; display: grid; gap: 2px; }
+.stat b { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+.canvas {
+  position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  height: min(72vh, 680px); min-height: 420px; overflow: hidden;
+}
+.canvas svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.canvas svg:active { cursor: grabbing; }
+.hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 4px; }
+.zoom button { width: 30px; height: 30px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; font-size: 16px; cursor: pointer; }
+
+.link { stroke: var(--edge); stroke-opacity: 0.9; }
+.node { cursor: pointer; }
+.node .club { fill: var(--club-fill); stroke: var(--ink); stroke-width: 1.2; }
+.node .player { stroke: var(--surface); stroke-width: 1; }
+.node .ring { fill: none; stroke: var(--gold); stroke-width: 2.4; }
+.node text { font-family: var(--font-body); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.node text.club-label { font-weight: 600; font-size: 12px; }
+.node text.player-label { font-size: 10.5px; fill: var(--muted); }
+.bridge { fill: var(--club-fill); stroke: var(--muted); stroke-width: 1; }
+.bridge.dest { fill: var(--dest); stroke: var(--surface); }
+.bridge.launch { fill: var(--launch); stroke: var(--surface); }
+.faded { opacity: 0.12; }
+.axis line, .axis path { stroke: var(--line); }
+.axis text { fill: var(--muted); font: 11px var(--font-data); }
+.zero { stroke: var(--edge); stroke-dasharray: 3 4; }
+.axis-title { fill: var(--muted); font: 600 12px var(--font-body); }
+.dot { stroke: var(--surface); stroke-width: 1; cursor: pointer; }
+.dot-ring { fill: none; stroke: var(--gold); stroke-width: 2.2; pointer-events: none; }
+.dot-label { font: 600 11px var(--font-body); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.arrow line { stroke: var(--ink); stroke-width: 1.6; opacity: 0.75; }
+.arrow text { font: 600 11.5px var(--font-data); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+#arrowhead path { fill: var(--ink); opacity: 0.75; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.selected .club, .selected .player, .selected .bridge { stroke: var(--gold); stroke-width: 3; }
+
+.tip {
+  position: absolute; pointer-events: none; background: var(--ink); color: var(--surface); padding: 7px 9px; border-radius: 6px;
+  font-size: 12.5px; line-height: 1.35; max-width: 240px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+.tip b { font-weight: 600; }
+
+aside { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+aside h2 { font-family: var(--font-display); font-size: 28px; line-height: 1; margin: 0; font-weight: 700; }
+aside .sub { color: var(--muted); font-size: 13px; margin: 0; }
+aside p { margin: 0; }
+.kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kv div { display: grid; gap: 1px; }
+.kv b { font-family: var(--font-data); font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kv span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.list { display: grid; gap: 0; max-height: 360px; overflow: auto; border-top: 1px solid var(--line); }
+.row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 7px 0;
+  border-bottom: 1px solid var(--line); font-size: 13.5px; background: none; border-left: 0; border-right: 0; border-top: 0;
+  color: var(--ink); text-align: left; font-family: var(--font-body); width: 100%;
+}
+button.row { cursor: pointer; }
+button.row:hover { background: var(--bg); }
+.row .yr { font-family: var(--font-data); color: var(--muted); font-size: 12.5px; }
+.row .val { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.row small { color: var(--muted); display: block; font-size: 12px; }
+.badge { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; margin-left: 4px; background: var(--gold-soft); color: var(--gold); }
+.badge.plain { background: var(--bg); color: var(--muted); }
+.howto { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; }
+.howto b { font-weight: 600; }
+.listhead { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+.sq { width: 11px; height: 11px; border: 1.2px solid var(--ink); background: var(--club-fill); }
+.ringi { width: 11px; height: 11px; border: 2px solid var(--gold); border-radius: 50%; }
+.circ { width: 10px; height: 10px; border-radius: 50%; }
+footer { font-size: 12.5px; color: var(--muted); max-width: 90ch; }
+
+@media (max-width: 900px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .canvas { height: 460px; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Men's Ballon d'Or · 2013–2025 · 339 nominee-years · 155 players</div>
+    <h1>Who gets the <em>votes?</em></h1>
+    <p class="lede">Every nominee is linked to the club they played for in that award's eligibility window. Filter by years and position, click any club or player for details, switch to the career-move network to see which clubs elite players pass through, or open the player-type map from our PCA and clustering.</p>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="Network controls">
+    <div class="group">
+      <span class="lbl">View</span>
+      <div class="seg" id="view">
+        <button type="button" id="view-clubs" aria-pressed="true" data-view="clubs">Nominees &amp; clubs</button>
+        <button type="button" id="view-moves" aria-pressed="false" data-view="moves">Career moves</button>
+        <button type="button" id="view-types" aria-pressed="false" data-view="types">Player types</button>
+      </div>
+    </div>
+    <div class="group" id="years-group">
+      <span class="lbl">Years</span>
+      <select id="from" aria-label="From year"></select>
+      <span aria-hidden="true">–</span>
+      <select id="to" aria-label="To year"></select>
+    </div>
+    <div class="group" id="pos-group">
+      <span class="lbl">Position</span>
+      <span id="chips" class="group"></span>
+    </div>
+    <div class="group" id="types-opts" hidden>
+      <span class="lbl">Color by</span>
+      <div class="seg" id="colorby">
+        <button type="button" id="color-type" aria-pressed="true" data-c="type">Player type</button>
+        <button type="button" id="color-pos" aria-pressed="false" data-c="pos">Position</button>
+      </div>
+      <label class="check" for="arrows"><input type="checkbox" id="arrows" checked> Stat arrows</label>
+    </div>
+    <div class="group" id="types-group" hidden>
+      <span class="lbl">Type</span>
+      <span id="typechips" class="group"></span>
+    </div>
+    <div class="group">
+      <input type="search" id="search" list="names" placeholder="Find a player or club" aria-label="Find a player or club">
+      <datalist id="names"></datalist>
+      <button type="button" class="ghost" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="main">
+    <div class="canvas" id="canvas">
+      <svg id="svg" role="img" aria-label="Network graph of Ballon d'Or nominees and clubs"></svg>
+      <div class="zoom">
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+        <button type="button" id="zout" aria-label="Zoom out">−</button>
+        <button type="button" id="zfit" aria-label="Fit to view">⤢</button>
+      </div>
+      <div class="hint" id="hint">Drag to pan · scroll or pinch to zoom · drag nodes to move them</div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside id="panel" aria-live="polite"></aside>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <footer>
+    Data: official vote tables (Wikipedia) joined to Transfermarkt match data (dcaribou/transfermarkt-datasets, snapshot to July 2026). Vote share = a nominee's share of that year's total points or percentage, so years with different scoring systems compare fairly. Stats and trophies are counted inside each award's eligibility window (Nov–Oct before 2022, Aug–Jul from 2022). Career moves link clubs where a nominee played at least 900 minutes in consecutive spells, 2012/13–2025/26. Player types come from k-means clustering on PCA scores of ten individual stats.
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+const DATA = __DATA__;
+const POS = ["Attack", "Midfield", "Defender", "Goalkeeper"];
+const POS_LABEL = { Attack: "Forward", Midfield: "Midfielder", Defender: "Defender", Goalkeeper: "Goalkeeper" };
+const YEARS = [...new Set(DATA.nominees.map(d => d.y))].sort((a, b) => a - b);
+const fmt1 = d3.format(".1f");
+const pct = v => (100 * v).toFixed(1) + "%";
+const TYPES = ["Complete attackers", "Pure scorers", "Defenders, keepers & deep mids", "Supporting attackers & mids"];
+const STAT_LABEL = { goals: "goals", assists: "assists", g90: "goals/90", a90: "assists/90", league_goals: "league goals",
+  league_assists: "league assists", cl_ga: "UCL goals+assists", cl_minutes: "UCL minutes", minutes: "minutes", cards: "cards" };
+const ROLE = { dest: "Destination", launch: "Launchpad", two: "Two-way club" };
+
+const state = { view: "clubs", from: YEARS[0], to: YEARS[YEARS.length - 1], pos: new Set(POS), selected: null,
+  colorBy: "type", arrows: true, types: new Set(TYPES) };
+
+const svg = d3.select("#svg");
+const root = svg.append("g");
+const gLinks = root.append("g");
+const gNodes = root.append("g");
+const gScatter = svg.append("g");
+svg.append("defs").append("marker").attr("id", "arrowhead").attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5)
+  .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto-start-reverse")
+  .append("path").attr("d", "M0,0 L10,5 L0,10 z");
+const tip = document.getElementById("tip");
+const canvas = document.getElementById("canvas");
+let sim = null;
+let current = { nodes: [], links: [] };
+let lastView = null;
+const zoom = d3.zoom().scaleExtent([0.2, 6]).on("zoom", e => root.attr("transform", e.transform));
+svg.call(zoom).on("dblclick.zoom", null);
+
+// ---------- controls
+const fromSel = document.getElementById("from"), toSel = document.getElementById("to");
+for (const y of YEARS) { fromSel.add(new Option(y, y)); toSel.add(new Option(y, y)); }
+fromSel.value = state.from; toSel.value = state.to;
+fromSel.addEventListener("change", () => { state.from = +fromSel.value; if (state.from > state.to) { state.to = state.from; toSel.value = state.to; } render(); });
+toSel.addEventListener("change", () => { state.to = +toSel.value; if (state.to < state.from) { state.from = state.to; fromSel.value = state.from; } render(); });
+
+const chips = document.getElementById("chips");
+for (const p of POS) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.id = "pos-" + p; b.setAttribute("aria-pressed", "true");
+  b.innerHTML = `<span class="dot" style="background:var(--pos-${p})"></span>${POS_LABEL[p]}`;
+  b.addEventListener("click", () => {
+    if (state.pos.has(p) && state.pos.size === 1) return;
+    state.pos.has(p) ? state.pos.delete(p) : state.pos.add(p);
+    b.setAttribute("aria-pressed", state.pos.has(p));
+    render();
+  });
+  chips.appendChild(b);
+}
+const typechips = document.getElementById("typechips");
+TYPES.forEach((t, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.id = "type-" + i; b.setAttribute("aria-pressed", "true");
+  b.innerHTML = `<span class="dot" style="background:var(--type-${i})"></span>${t}`;
+  b.addEventListener("click", () => {
+    if (state.types.has(t) && state.types.size === 1) return;
+    state.types.has(t) ? state.types.delete(t) : state.types.add(t);
+    b.setAttribute("aria-pressed", state.types.has(t));
+    render();
+  });
+  typechips.appendChild(b);
+});
+document.querySelectorAll("#colorby button").forEach(b => b.addEventListener("click", () => {
+  state.colorBy = b.dataset.c;
+  document.querySelectorAll("#colorby button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+document.getElementById("arrows").addEventListener("change", e => { state.arrows = e.target.checked; render(); });
+document.querySelectorAll("#view button").forEach(b => b.addEventListener("click", () => {
+  state.view = b.dataset.view; state.selected = null;
+  document.querySelectorAll("#view button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+document.getElementById("reset").addEventListener("click", () => {
+  state.from = YEARS[0]; state.to = YEARS[YEARS.length - 1]; fromSel.value = state.from; toSel.value = state.to;
+  state.pos = new Set(POS); state.types = new Set(TYPES); state.selected = null;
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "true"));
+  document.getElementById("search").value = "";
+  render();
+});
+document.getElementById("search").addEventListener("change", e => {
+  const id = e.target.value.trim();
+  if (state.view === "types") {
+    const hit = DATA.nominees.find(d => d.p.toLowerCase() === id.toLowerCase());
+    if (hit) { state.selected = hit.p; render(); }
+    return;
+  }
+  const n = current.nodes.find(d => d.id.toLowerCase() === id.toLowerCase());
+  if (n) { select(n.id); focusNode(n); }
+});
+document.getElementById("zin").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1.4));
+document.getElementById("zout").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.4));
+document.getElementById("zfit").addEventListener("click", () => fit(true));
+
+// ---------- graph builders
+function filtered() {
+  return DATA.nominees.filter(d => d.y >= state.from && d.y <= state.to && state.pos.has(d.pos));
+}
+
+function buildClubGraph() {
+  const rows = filtered();
+  const players = d3.rollup(rows, v => ({
+    vs: d3.sum(v, d => d.vs), pos: v[0].pos, wins: v.filter(d => d.w).map(d => d.y), rows: v
+  }), d => d.p);
+  const clubs = d3.rollup(rows, v => ({ vs: d3.sum(v, d => d.vs), rows: v }), d => d.c);
+  const nodes = [
+    ...[...clubs].map(([id, c]) => ({ id, kind: "club", vs: c.vs, rows: c.rows })),
+    ...[...players].map(([id, p]) => ({ id, kind: "player", vs: p.vs, pos: p.pos, wins: p.wins, rows: p.rows })),
+  ];
+  const links = [...d3.rollup(rows, v => v.length, d => d.p, d => d.c)]
+    .flatMap(([p, m]) => [...m].map(([c, n]) => ({ source: p, target: c, n })));
+  return { nodes, links, rows };
+}
+
+function buildMoveGraph() {
+  const edges = d3.rollup(DATA.moves, v => v, d => [d.from, d.to].sort().join("||"));
+  const links = [...edges].map(([k, v]) => { const [a, b] = k.split("||"); return { source: a, target: b, n: v.length, moves: v }; });
+  const ids = new Set(links.flatMap(l => [l.source, l.target]));
+  const ranked = Object.entries(DATA.bridges).sort((a, b) => b[1].b - a[1].b).map(d => d[0]);
+  const nodes = [...ids].map(id => {
+    const arrived = DATA.moves.filter(m => m.to === id), left = DATA.moves.filter(m => m.from === id);
+    const net = arrived.length - left.length;
+    return { id, kind: "bridge", b: DATA.bridges[id]?.b ?? 0, rank: ranked.indexOf(id) + 1, arrived, left, net,
+      role: net >= 3 ? "dest" : net <= -3 ? "launch" : "two", moves: arrived.concat(left) };
+  });
+  return { nodes, links };
+}
+
+const rPlayer = d => 3 + 2.3 * Math.sqrt(d.vs);
+const sClub = d => 9 + 3.1 * Math.sqrt(d.vs);
+const rBridge = d => 4 + 70 * Math.sqrt(d.b);
+function radius(d) { return d.kind === "club" ? sClub(d) / 1.3 : d.kind === "player" ? rPlayer(d) : rBridge(d); }
+
+// ---------- render
+function render() {
+  const isTypes = state.view === "types";
+  document.getElementById("years-group").classList.toggle("disabled", state.view === "moves");
+  document.getElementById("pos-group").classList.toggle("disabled", state.view === "moves");
+  document.getElementById("types-opts").hidden = !isTypes;
+  document.getElementById("types-group").hidden = !isTypes;
+  document.querySelector(".zoom").hidden = isTypes;
+  document.getElementById("hint").textContent = isTypes
+    ? "Hover a dot for details · click to follow a player across years"
+    : "Drag to pan · scroll or pinch to zoom · drag nodes to move them";
+  if (isTypes) {
+    if (sim) sim.stop();
+    gLinks.selectAll("*").remove(); gNodes.selectAll("*").remove();
+    svg.on(".zoom", null);
+    current = { nodes: [], links: [] };
+    lastView = "types";
+    renderTypes();
+    return;
+  }
+  gScatter.selectAll("*").remove();
+  if (lastView === "types") svg.call(zoom).on("dblclick.zoom", null);
+  const isClubs = state.view === "clubs";
+  const prev = new Map(current.nodes.map(d => [d.id, d]));
+  const g = isClubs ? buildClubGraph() : buildMoveGraph();
+  for (const n of g.nodes) { const p = prev.get(n.id); if (p) { n.x = p.x; n.y = p.y; } }
+  current = g;
+
+  if (sim) sim.stop();
+  sim = d3.forceSimulation(g.nodes)
+    .force("link", d3.forceLink(g.links).id(d => d.id).distance(l => isClubs ? 26 + sClub(l.target) : 70).strength(isClubs ? 0.9 : 0.25))
+    .force("charge", d3.forceManyBody().strength(d => d.kind === "club" ? -260 : d.kind === "bridge" ? -140 : -28))
+    .force("collide", d3.forceCollide(d => radius(d) + 2))
+    .force("x", d3.forceX(0).strength(isClubs ? 0.05 : 0.06))
+    .force("y", d3.forceY(0).strength(isClubs ? 0.06 : 0.08))
+    .stop();
+  sim.tick(prev.size ? 120 : 320);
+
+  const link = gLinks.selectAll("line").data(g.links, d => (d.source.id || d.source) + "|" + (d.target.id || d.target));
+  link.exit().remove();
+  link.enter().append("line").attr("class", "link")
+    .merge(link).attr("stroke-width", d => isClubs ? 0.8 + 0.5 * (d.n - 1) : 0.6 + 1.1 * d.n);
+
+  gNodes.selectAll("g.node").remove();
+  const node = gNodes.selectAll("g.node").data(g.nodes, d => d.id).enter().append("g").attr("class", "node")
+    .attr("tabindex", 0).attr("role", "button").attr("aria-label", d => d.id)
+    .on("mouseenter", (e, d) => { showTip(e, d); highlight(d); })
+    .on("mousemove", (e, d) => showTip(e, d))
+    .on("mouseleave", () => { tip.hidden = true; highlight(null); })
+    .on("click", (e, d) => { e.stopPropagation(); select(d.id); })
+    .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(d.id); } })
+    .call(d3.drag()
+      .on("start", (e, d) => { if (!e.active) sim.alphaTarget(0.2).restart(); d.fx = d.x; d.fy = d.y; })
+      .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+      .on("end", (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; }));
+
+  if (isClubs) {
+    node.filter(d => d.kind === "club").append("rect").attr("class", "club")
+      .attr("width", sClub).attr("height", sClub).attr("x", d => -sClub(d) / 2).attr("y", d => -sClub(d) / 2).attr("rx", 2);
+    const pl = node.filter(d => d.kind === "player");
+    pl.append("circle").attr("class", "player").attr("r", rPlayer).style("fill", d => `var(--pos-${d.pos})`);
+    pl.filter(d => d.wins.length).append("circle").attr("class", "ring").attr("r", d => rPlayer(d) + 3);
+    const topClubs = new Set(g.nodes.filter(d => d.kind === "club").sort((a, b) => b.vs - a.vs).slice(0, 12).map(d => d.id));
+    node.filter(d => topClubs.has(d.id)).append("text").attr("class", "club-label").attr("text-anchor", "middle")
+      .attr("dy", d => -sClub(d) / 2 - 5).text(d => d.id);
+    const topPlayers = new Set(g.nodes.filter(d => d.kind === "player").sort((a, b) => b.vs - a.vs).slice(0, 7).map(d => d.id));
+    node.filter(d => topPlayers.has(d.id)).append("text").attr("class", "player-label")
+      .attr("x", d => rPlayer(d) + 4).attr("dy", "0.35em").text(d => d.id.split(" ").slice(-1)[0]);
+  } else {
+    node.append("circle").attr("class", d => "bridge" + (d.role === "two" ? "" : " " + d.role)).attr("r", rBridge);
+    node.filter(d => d.rank && d.rank <= 14).append("text").attr("class", "club-label").attr("text-anchor", "middle")
+      .attr("dy", d => -rBridge(d) - 4).text(d => d.id);
+  }
+
+  sim.on("tick", positions);
+  positions();
+  renderStats(g);
+  renderLegend();
+  renderPanel();
+  document.getElementById("names").innerHTML = g.nodes.map(d => `<option value="${esc(d.id)}">`).join("");
+  if (lastView !== state.view) fit(false);
+  lastView = state.view;
+}
+
+function positions() {
+  gLinks.selectAll("line").attr("x1", d => d.source.x).attr("y1", d => d.source.y).attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+  gNodes.selectAll("g.node").attr("transform", d => `translate(${d.x},${d.y})`);
+}
+
+function fit(animate) {
+  const { width, height } = canvas.getBoundingClientRect();
+  const xs = current.nodes.map(d => d.x), ys = current.nodes.map(d => d.y);
+  if (!xs.length) return;
+  const [x0, x1] = d3.extent(xs), [y0, y1] = d3.extent(ys);
+  const k = Math.min(3, 0.86 / Math.max((x1 - x0 + 60) / width, (y1 - y0 + 60) / height));
+  const t = d3.zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  (animate ? svg.transition().duration(400) : svg).call(zoom.transform, t);
+}
+
+function focusNode(n) {
+  const { width, height } = canvas.getBoundingClientRect();
+  const k = Math.max(1.6, d3.zoomTransform(svg.node()).k);
+  svg.transition().duration(450).call(zoom.transform, d3.zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-n.x, -n.y));
+}
+
+function neighbors(id) {
+  const s = new Set([id]);
+  for (const l of current.links) { if (l.source.id === id) s.add(l.target.id); if (l.target.id === id) s.add(l.source.id); }
+  return s;
+}
+function highlight(d) {
+  const focus = d ? d.id : state.selected;
+  if (!focus) { gNodes.selectAll("g.node").classed("faded", false); gLinks.selectAll("line").classed("faded", false); return; }
+  const nb = neighbors(focus);
+  gNodes.selectAll("g.node").classed("faded", n => !nb.has(n.id));
+  gLinks.selectAll("line").classed("faded", l => l.source.id !== focus && l.target.id !== focus);
+}
+function select(id) {
+  state.selected = id;
+  gNodes.selectAll("g.node").classed("selected", n => n.id === id);
+  highlight(null);
+  renderPanel();
+}
+svg.on("click", () => { if (state.view === "types") { if (state.selected) { state.selected = null; renderTypes(); } return; }
+  if (state.selected) { state.selected = null; gNodes.selectAll("g.node").classed("selected", false); highlight(null); renderPanel(); } });
+
+function showTip(e, d) {
+  const rect = canvas.getBoundingClientRect();
+  let html;
+  if (d.kind === "player") {
+    const yrs = d.rows.map(r => `${r.y} (#${r.rk})`).join(", ");
+    html = `<b>${esc(d.id)}</b><br>${POS_LABEL[d.pos]} · ${fmt1(d.vs)} vote points<br>${yrs}${d.wins.length ? `<br>Won: ${d.wins.join(", ")}` : ""}`;
+  } else if (d.kind === "club") {
+    html = `<b>${esc(d.id)}</b><br>${d.rows.length} nominations · ${fmt1(d.vs)} vote points`;
+  } else {
+    html = `<b>${esc(d.id)}</b><br>${ROLE[d.role]} · ${d.arrived.length} arrived, ${d.left.length} left${d.rank ? `<br>Bridge rank #${d.rank}` : ""}`;
+  }
+  tip.innerHTML = html; tip.hidden = false;
+  const x = e.clientX - rect.left + 14, y = e.clientY - rect.top + 12;
+  tip.style.left = Math.min(x, rect.width - tip.offsetWidth - 8) + "px";
+  tip.style.top = Math.min(y, rect.height - tip.offsetHeight - 8) + "px";
+}
+
+// ---------- side panels
+function renderStats(g) {
+  const el = document.getElementById("stats");
+  if (state.view === "clubs") {
+    const years = new Set(g.rows.map(r => r.y)).size || 1;
+    const total = d3.sum(g.rows, r => r.vs);
+    const clubVs = g.nodes.filter(d => d.kind === "club").sort((a, b) => b.vs - a.vs);
+    const top5 = d3.sum(clubVs.slice(0, 5), d => d.vs);
+    const winners = g.rows.filter(r => r.w).length;
+    el.innerHTML = [
+      [g.rows.length, `nominee-years shown (${state.from}–${state.to})`],
+      [total ? Math.round(100 * top5 / total) + "%" : "–", "of these votes went to the top 5 clubs"],
+      [clubVs[0] ? clubVs[0].id : "–", clubVs[0] ? `took ${Math.round(100 * clubVs[0].vs / total)}% of votes, the most of any club` : ""],
+      [winners, `winners in view, out of ${years} award${years > 1 ? "s" : ""}`],
+    ].map(([b, s]) => `<div class="stat"><b>${esc(String(b))}</b><span>${s}</span></div>`).join("");
+  } else {
+    const top = Object.entries(DATA.bridges).sort((a, b) => b[1].b - a[1].b);
+    const byNet = current.nodes.slice().sort((a, b) => b.net - a.net);
+    const dest = byNet[0], launch = byNet[byNet.length - 1];
+    el.innerHTML = [
+      [DATA.moves.length, `moves by nominees between ${current.nodes.length} clubs, 2012/13–2025/26`],
+      [top[0][0], "is the biggest bridge: it buys from and sells to the most different clubs"],
+      [dest.id, `is the biggest destination: ${dest.arrived.length} nominees arrived, ${dest.left.length} left`],
+      [launch.id, `is the biggest launchpad: ${launch.left.length} nominees left, ${launch.arrived.length} arrived`],
+    ].map(([b, s]) => `<div class="stat"><b>${esc(String(b))}</b><span>${s}</span></div>`).join("");
+  }
+}
+
+function renderLegend() {
+  const el = document.getElementById("legend");
+  if (state.view === "types") {
+    el.innerHTML = (state.colorBy === "type"
+      ? TYPES.map((t, i) => `<span><i class="circ" style="background:var(--type-${i})"></i>${t}</span>`).join("")
+      : POS.map(p => `<span><i class="circ" style="background:var(--pos-${p})"></i>${POS_LABEL[p]}</span>`).join("")) +
+      `<span><i class="ringi"></i>Won the Ballon d'Or</span><span>Size = that year's vote share · arrows = PCA loadings of the original stats</span>`;
+    return;
+  }
+  el.innerHTML = state.view === "clubs"
+    ? `<span><i class="sq"></i>Club (size = vote share won by its nominees)</span>` +
+      POS.map(p => `<span><i class="circ" style="background:var(--pos-${p})"></i>${POS_LABEL[p]}</span>`).join("") +
+      `<span><i class="ringi"></i>Won the Ballon d'Or</span><span>Size = vote points. 1 vote point = 1% of one year's total votes, summed across the selected years</span>`
+    : `<span><i class="circ" style="background:var(--dest)"></i>Destination (3+ more arrivals than departures)</span><span><i class="circ" style="background:var(--launch)"></i>Launchpad (3+ more departures than arrivals)</span><span><i class="circ" style="background:var(--club-fill);border:1px solid var(--muted)"></i>Two-way club</span><span>Size = betweenness (how often a club sits on the shortest path between two others) · line width = number of nominees who moved between the pair</span>`;
+}
+
+function renderPanel() {
+  const el = document.getElementById("panel");
+  const n = current.nodes.find(d => d.id === state.selected);
+  if (!n) { el.innerHTML = state.view === "clubs" ? defaultClubsPanel() : defaultMovesPanel(); bindRows(el); return; }
+  if (n.kind === "player") {
+    const r = n.rows.slice().sort((a, b) => a.y - b.y);
+    const best = d3.min(r, d => d.rk);
+    el.innerHTML = `
+      <div><h2>${esc(n.id)}</h2><p class="sub">${POS_LABEL[n.pos]} · ${r.length} nomination${r.length > 1 ? "s" : ""} in view · player type: ${esc(r[r.length - 1].t)}</p></div>
+      <div class="kv"><div><b>${fmt1(n.vs)}</b><span>vote points</span></div><div><b>#${best}</b><span>best rank</span></div><div><b>${n.wins.length}</b><span>wins</span></div></div>
+      <div class="list">${r.map(d => `
+        <button type="button" class="row" data-go="${esc(d.c)}"><span class="yr">${d.y}</span>
+          <span>#${d.rk} · ${esc(d.c)}${d.w ? '<span class="badge">Winner</span>' : ""}
+            <small>${d.g} goals · ${d.a} assists · ${d.min.toLocaleString()} min${d.ucl ? " · UCL win" : ""}${d.lg ? " · league title" : ""}${d.intl ? " · intl trophy" : ""}${d.tm ? ` · ${d.tm} nominated teammate${d.tm > 1 ? "s" : ""}` : ""}</small></span>
+          <span class="val">${fmt1(d.vs)}%</span></button>`).join("")}</div>
+      <p class="sub">Vote % = share of that year's total votes. Vote points add these up across years. Click a row to jump to the club.</p>`;
+  } else if (n.kind === "club") {
+    const byP = d3.rollups(n.rows, v => ({ vs: d3.sum(v, d => d.vs), yrs: v.map(d => d.y), w: v.filter(d => d.w).length }), d => d.p)
+      .sort((a, b) => b[1].vs - a[1].vs);
+    const total = d3.sum(filtered(), d => d.vs);
+    el.innerHTML = `
+      <div><h2>${esc(n.id)}</h2><p class="sub">${state.from}–${state.to} · ${byP.length} different nominees</p></div>
+      <div class="kv"><div><b>${n.rows.length}</b><span>nominations</span></div><div><b>${Math.round(100 * n.vs / total)}%</b><span>of all votes</span></div><div><b>${d3.sum(byP, d => d[1].w)}</b><span>wins</span></div></div>
+      <div class="list">${byP.map(([p, d]) => `
+        <button type="button" class="row" data-go="${esc(p)}"><span class="yr">${d.yrs.length}×</span>
+          <span>${esc(p)}${d.w ? `<span class="badge">${d.w} win${d.w > 1 ? "s" : ""}</span>` : ""}<small>${d.yrs.join(", ")}</small></span>
+          <span class="val">${fmt1(d.vs)}</span></button>`).join("")}</div>
+      <p class="sub">Right column = vote points (each year's vote %, added up).</p>`;
+  } else {
+    const moveRows = (list, key) => list.length ? list.map(m => `
+        <button type="button" class="row" data-go="${esc(m[key])}"><span class="yr">${key === "from" ? "from" : "to"}</span>
+          <span>${esc(m.player)}<small>${esc(m.from)} → ${esc(m.to)}</small></span><span class="val"></span></button>`).join("")
+      : `<div class="row"><span></span><span><small>None in the data</small></span><span></span></div>`;
+    el.innerHTML = `
+      <div><h2>${esc(n.id)}</h2><p class="sub">${ROLE[n.role]}${n.rank ? ` · bridge rank #${n.rank} of ${Object.keys(DATA.bridges).length}` : ""}</p></div>
+      <div class="kv"><div><b>${n.arrived.length}</b><span>arrived</span></div><div><b>${n.left.length}</b><span>left</span></div><div><b>${n.net > 0 ? "+" : ""}${n.net}</b><span>net</span></div></div>
+      <div class="listhead">Arrived from</div>
+      <div class="list">${moveRows(n.arrived, "from")}</div>
+      <div class="listhead">Left for</div>
+      <div class="list">${moveRows(n.left, "to")}</div>
+      <p class="sub">Moves cover each nominee's whole career in the data (2012/13–2025/26), before and after their nomination. Click a row to jump to the other club.</p>`;
+  }
+  bindRows(el);
+}
+
+function defaultClubsPanel() {
+  const clubs = current.nodes.filter(d => d.kind === "club").sort((a, b) => b.vs - a.vs).slice(0, 8);
+  const total = d3.sum(filtered(), d => d.vs);
+  return `<div><h2>Top clubs</h2><p class="sub">Share of all votes, ${state.from}–${state.to}. Click a club or any node for details.</p></div>
+    <div class="list">${clubs.map((c, i) => `
+      <button type="button" class="row" data-go="${esc(c.id)}"><span class="yr">${i + 1}</span><span>${esc(c.id)}<small>${c.rows.length} nominations</small></span>
+      <span class="val">${Math.round(100 * c.vs / total)}%</span></button>`).join("")}</div>
+    <p class="sub">Across 2013–2025, five clubs took 80% of all votes. In the regression, each extra nominated teammate added about half a point of vote share.</p>`;
+}
+function defaultMovesPanel() {
+  const top = Object.entries(DATA.bridges).sort((a, b) => b[1].b - a[1].b).slice(0, 6);
+  const routes = d3.rollups(DATA.moves, v => v.map(m => m.player), m => m.from + " → " + m.to)
+    .filter(d => d[1].length >= 3).sort((a, b) => b[1].length - a[1].length);
+  return `<div><h2>How to read it</h2></div>
+    <ul class="howto">
+      <li>A <b>line</b> joins two clubs when a past or future nominee played 900+ minutes for one and then the other.</li>
+      <li><b>Color</b> is direction. Blue clubs mostly <b>receive</b> nominees (PSG, Milan, Man United). Orange clubs mostly <b>send them on</b> (Dortmund, Monaco).</li>
+      <li><b>Size</b> is betweenness: big clubs connect many different parts of the network, because they buy from and sell to many different clubs.</li>
+    </ul>
+    <div class="listhead">Busiest routes (3+ nominees)</div>
+    <div class="list">${routes.map(([r, ps]) => `
+      <div class="row"><span class="yr">${ps.length}×</span><span>${esc(r)}<small>${ps.map(esc).join(", ")}</small></span><span class="val"></span></div>`).join("")}</div>
+    <div class="listhead">Biggest bridges</div>
+    <div class="list">${top.map(([c, d], i) => `
+      <button type="button" class="row" data-go="${esc(c)}"><span class="yr">${i + 1}</span><span>${esc(c)}<small>${d.moves} moves · ${d.deg} linked clubs</small></span>
+      <span class="val">${pct(d.b)}</span></button>`).join("")}</div>
+    <p class="sub">Share of all shortest routes between clubs that pass through this club.</p>`;
+}
+function bindRows(el) {
+  el.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
+    const n = current.nodes.find(d => d.id === b.dataset.go);
+    if (n) { select(n.id); focusNode(n); }
+  }));
+}
+// ---------- player-type map (PCA + k-means)
+function typeColor(d) {
+  return state.colorBy === "type" ? `var(--type-${TYPES.indexOf(d.t)})` : `var(--pos-${d.pos})`;
+}
+function typeRows() {
+  return filtered().filter(d => state.types.has(d.t));
+}
+function renderTypes() {
+  gScatter.selectAll("*").remove();
+  const rows = typeRows();
+  const { width, height } = canvas.getBoundingClientRect();
+  const m = { l: 58, r: 22, t: 22, b: 52 };
+  const all = DATA.nominees;
+  const x = d3.scaleLinear().domain(d3.extent(all, d => d.x)).nice().range([m.l, width - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent(all, d => d.yy)).nice().range([height - m.b, m.t]);
+  const [e1, e2] = DATA.pca.evr;
+
+  gScatter.append("g").attr("class", "axis").attr("transform", `translate(0,${height - m.b})`).call(d3.axisBottom(x).ticks(6).tickSizeOuter(0));
+  gScatter.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSizeOuter(0));
+  gScatter.append("line").attr("class", "zero").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", height - m.b);
+  gScatter.append("line").attr("class", "zero").attr("y1", y(0)).attr("y2", y(0)).attr("x1", m.l).attr("x2", width - m.r);
+  gScatter.append("text").attr("class", "axis-title").attr("x", width - m.r).attr("y", height - 12).attr("text-anchor", "end")
+    .text(`PC1: overall attacking output (${Math.round(100 * e1)}% of variation) →`);
+  gScatter.append("text").attr("class", "axis-title").attr("transform", `translate(16,${m.t}) rotate(-90)`).attr("text-anchor", "end")
+    .text(`PC2: scorer ↑ vs. creator ↓ (${Math.round(100 * e2)}%)`);
+
+  const r = d => 3 + 1.7 * Math.sqrt(d.vs);
+  const sel = state.selected;
+  const dots = gScatter.append("g");
+  const sorted = rows.slice().sort((a, b) => b.vs - a.vs);
+  dots.selectAll("circle.dot").data(sorted).enter().append("circle").attr("class", "dot")
+    .attr("cx", d => x(d.x)).attr("cy", d => y(d.yy)).attr("r", r)
+    .style("fill", typeColor).style("opacity", d => sel ? (d.p === sel ? 1 : 0.13) : 0.85)
+    .on("mouseenter", (e, d) => showDotTip(e, d)).on("mousemove", (e, d) => showDotTip(e, d))
+    .on("mouseleave", () => { tip.hidden = true; })
+    .on("click", (e, d) => { e.stopPropagation(); state.selected = d.p; renderTypes(); });
+  const ringed = rows.filter(d => d.w && (!sel || d.p === sel));
+  dots.selectAll("circle.dot-ring").data(ringed).enter().append("circle").attr("class", "dot-ring")
+    .attr("cx", d => x(d.x)).attr("cy", d => y(d.yy)).attr("r", d => r(d) + 2.5);
+  const labelled = sel ? rows.filter(d => d.p === sel) : rows.filter(d => d.w);
+  dots.selectAll("text").data(labelled).enter().append("text").attr("class", "dot-label")
+    .attr("x", d => x(d.x) + r(d) + 4).attr("y", d => y(d.yy) - 2)
+    .text(d => (sel ? "" : d.p.split(" ").slice(-1)[0] + " ") + "’" + String(d.y).slice(2));
+
+  if (state.arrows) {
+    const L = Object.entries(DATA.pca.loadings);
+    const maxLen = d3.max(L, ([, v]) => Math.hypot(v[0], v[1]));
+    const reach = 0.92 * Math.min(Math.abs(x.domain()[1]), Math.abs(y.domain()[1]), Math.abs(y.domain()[0]));
+    const k = reach / maxLen;
+    const ga = gScatter.append("g");
+    const placed = [];
+    for (const [stat, [l1, l2]] of L.sort((a, b) => b[1][1] - a[1][1])) {
+      const g = ga.append("g").attr("class", "arrow");
+      const x2 = x(l1 * k), y2 = y(l2 * k);
+      g.append("line").attr("x1", x(0)).attr("y1", y(0)).attr("x2", x2).attr("y2", y2).attr("marker-end", "url(#arrowhead)");
+      const ang = Math.atan2(y2 - y(0), x2 - x(0));
+      const lx = x2 + 8 * Math.cos(ang);
+      let ly = y2 + 8 * Math.sin(ang) + 4;
+      // nudge labels of near-parallel arrows apart so they don't overprint
+      while (placed.some(([px, py]) => Math.abs(px - lx) < 90 && Math.abs(py - ly) < 14)) ly += 14;
+      placed.push([lx, ly]);
+      g.append("text").attr("x", lx).attr("y", ly)
+        .attr("text-anchor", Math.cos(ang) < -0.2 ? "end" : Math.cos(ang) > 0.2 ? "start" : "middle")
+        .text(STAT_LABEL[stat] || stat);
+    }
+  }
+  renderTypeStats(rows);
+  renderLegend();
+  renderTypePanel(rows);
+  document.getElementById("names").innerHTML = [...new Set(DATA.nominees.map(d => d.p))].sort()
+    .map(p => `<option value="${esc(p)}">`).join("");
+}
+
+function showDotTip(e, d) {
+  const rect = canvas.getBoundingClientRect();
+  tip.innerHTML = `<b>${esc(d.p)}</b> · ${d.y}<br>${esc(d.c)} · ${POS_LABEL[d.pos]}<br>${esc(d.t)}<br>` +
+    `#${d.rk} · ${fmt1(d.vs)}% of votes<br>${d.g} goals · ${d.a} assists · ${d.min.toLocaleString()} min`;
+  tip.hidden = false;
+  const tx = e.clientX - rect.left + 14, ty = e.clientY - rect.top + 12;
+  tip.style.left = Math.min(tx, rect.width - tip.offsetWidth - 8) + "px";
+  tip.style.top = Math.min(ty, rect.height - tip.offsetHeight - 8) + "px";
+}
+
+function renderTypeStats(rows) {
+  const winners = rows.filter(d => d.w);
+  const ca = rows.filter(d => d.t === TYPES[0]);
+  const [e1, e2] = DATA.pca.evr;
+  document.getElementById("stats").innerHTML = [
+    [rows.length, `nominee-years shown (${state.from}–${state.to})`],
+    [rows.length ? Math.round(100 * ca.length / rows.length) + "%" : "–", "of the nominees shown are Complete attackers"],
+    [`${winners.filter(d => d.t === TYPES[0]).length} of ${winners.length}`, "winners shown are Complete attackers"],
+    [Math.round(100 * (e1 + e2)) + "%", "of the variation in ten stats is captured by this map"],
+  ].map(([b, t]) => `<div class="stat"><b>${esc(String(b))}</b><span>${t}</span></div>`).join("");
+}
+
+function renderTypePanel(rows) {
+  const el = document.getElementById("panel");
+  const sel = state.selected;
+  if (sel) {
+    const r = DATA.nominees.filter(d => d.p === sel).sort((a, b) => a.y - b.y);
+    el.innerHTML = `
+      <div><h2>${esc(sel)}</h2><p class="sub">${POS_LABEL[r[0].pos]} · ${r.length} nomination${r.length > 1 ? "s" : ""} in total</p></div>
+      <div class="list">${r.map(d => `
+        <div class="row"><span class="yr">${d.y}</span>
+          <span>#${d.rk} · ${esc(d.c)}${d.w ? '<span class="badge">Winner</span>' : ""}
+            <small>${esc(d.t)} · ${d.g} goals · ${d.a} assists · ${d.min.toLocaleString()} min</small></span>
+          <span class="val">${fmt1(d.vs)}%</span></div>`).join("")}</div>
+      <p class="sub">The highlighted dots are this player’s nominations. A player can change type from year to year. Click empty space to clear.</p>`;
+    return;
+  }
+  const byType = TYPES.map((t, i) => {
+    const v = rows.filter(d => d.t === t);
+    return { t, i, n: v.length, avg: v.length ? d3.mean(v, d => d.vs) : 0, w: v.filter(d => d.w).length };
+  });
+  el.innerHTML = `
+    <div><h2>How to read it</h2></div>
+    <ul class="howto">
+      <li>Each <b>dot</b> is one nominee in one year. Size = vote share; gold ring = winner.</li>
+      <li><b>Right</b> = more overall attacking output (PC1). <b>Up</b> = more of a scorer, <b>down</b> = more of a creator (PC2).</li>
+      <li><b>Arrows</b> show which way each original stat pulls a player on the map. Longer arrows matter more.</li>
+      <li><b>Colors</b> are the four types k-means found. Switch to <b>Position</b> to see how far the types match positions.</li>
+    </ul>
+    <div class="listhead">Player types in view</div>
+    <div class="list">${byType.map(d => `
+      <div class="row"><span class="yr"><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--type-${d.i})"></span></span>
+        <span>${esc(d.t)}<small>${d.n} nominee-years · ${d.w} winner${d.w === 1 ? "" : "s"}</small></span>
+        <span class="val">${fmt1(d.avg)}% avg</span></div>`).join("")}</div>
+    <p class="sub">Try searching for Luka Modrić or Rodri: the two winners outside the attacking groups.</p>`;
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+
+render();
+window.addEventListener("resize", () => state.view === "types" ? renderTypes() : fit(false));
+</script>

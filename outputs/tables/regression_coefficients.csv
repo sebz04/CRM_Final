@@ -1,0 +1,35 @@
+model,term,coef,se,p
+1 Individual stats,PC1,1.514,0.2496,0.0
+1 Individual stats,PC2,1.1311,0.3174,0.0004
+1 Individual stats,PC3,0.6408,0.2327,0.0059
+2 Team trophies,ucl_win,4.0432,1.4006,0.0039
+2 Team trophies,league_title,1.0153,0.8165,0.2137
+2 Team trophies,intl_trophy,2.63,1.6579,0.1127
+3 Individual + team,PC1,1.6863,0.2522,0.0
+3 Individual + team,PC2,1.2134,0.295,0.0
+3 Individual + team,PC3,0.1913,0.2465,0.4377
+3 Individual + team,ucl_win,4.6568,1.2264,0.0001
+3 Individual + team,league_title,0.6339,0.7026,0.3669
+3 Individual + team,intl_trophy,4.6961,1.4905,0.0016
+4 Full,"C(pos_group, Treatment('Forward'))[T.Defender/GK]",4.2136,1.5304,0.0059
+4 Full,"C(pos_group, Treatment('Forward'))[T.Midfielder]",2.2964,1.0389,0.0271
+4 Full,PC1,2.3116,0.3771,0.0
+4 Full,PC2,1.2514,0.3437,0.0003
+4 Full,PC3,-0.3064,0.2918,0.2937
+4 Full,ucl_win,2.7082,1.5412,0.0789
+4 Full,league_title,0.0932,0.7254,0.8978
+4 Full,intl_trophy,4.3198,1.4675,0.0032
+4 Full,nominated_teammates,0.4977,0.2305,0.0308
+4 Full,age,0.2379,0.0949,0.0122
+5 Full + position×UCL,"C(pos_group, Treatment('Forward'))[T.Defender/GK]",5.7872,1.6308,0.0004
+5 Full + position×UCL,"C(pos_group, Treatment('Forward'))[T.Midfielder]",2.9868,1.1422,0.0089
+5 Full + position×UCL,PC1,2.294,0.3566,0.0
+5 Full + position×UCL,PC2,1.2803,0.3412,0.0002
+5 Full + position×UCL,PC3,-0.2548,0.287,0.3746
+5 Full + position×UCL,ucl_win,5.872,2.7992,0.0359
+5 Full + position×UCL,"C(pos_group, Treatment('Forward'))[T.Defender/GK]:ucl_win",-6.9056,2.7425,0.0118
+5 Full + position×UCL,"C(pos_group, Treatment('Forward'))[T.Midfielder]:ucl_win",-3.8799,2.7763,0.1623
+5 Full + position×UCL,league_title,0.1524,0.7423,0.8373
+5 Full + position×UCL,intl_trophy,4.166,1.4526,0.0041
+5 Full + position×UCL,nominated_teammates,0.4704,0.2414,0.0514
+5 Full + position×UCL,age,0.2422,0.0944,0.0103

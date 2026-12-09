@@ -1,0 +1,21 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-12-09T06:50:00Z"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "Is the Ballon d’Or a Team Award in Disguise?",
+  "order": ["cover", "design", "clubs", "moves", "types", "explain", "effects", "ucl", "answer", "limits", "robust"],
+  "sections": {
+    "s1": {"description": "The question and how we built the data.", "start": "cover"},
+    "s2": {"description": "Two networks: where nominees come from and how elite players move.", "start": "clubs"},
+    "s3": {"description": "PCA and clustering: what kind of players get nominated.", "start": "types"},
+    "s4": {"description": "Regression: what actually wins the vote.", "start": "explain"},
+    "s5": {"description": "Our answer, implications and limitations.", "start": "answer"},
+    "s6": {"description": "Appendix: robustness checks for Q&A.", "start": "robust"}
+  },
+  "faces": {
+    "barlow-condensed": {"family": "Barlow Condensed", "href": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap"},
+    "public-sans": {"family": "Public Sans", "href": "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

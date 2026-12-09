@@ -1,0 +1,24 @@
+<section id="robust" class="alt" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Appendix · for Q&amp;A</p>
+<h2>Robustness: which effects hold up</h2>
+</div>
+<table class="robust">
+<tr><th style="width:28%;">Effect (vote-share points)</th><th style="width:18%; text-align:right;">Main model</th><th style="width:20%; text-align:right;">Without Messi &amp; Ronaldo</th><th style="width:16%; text-align:right;">Log outcome</th><th style="width:18%; text-align:right;">+ post-2022 × UCL</th></tr>
+<tr><td>Attacking output (PC1)</td><td style="text-align:right;">+2.3 ***</td><td style="text-align:right;">+1.0 ***</td><td style="text-align:right;">holds ***</td><td style="text-align:right;">+2.3 ***</td></tr>
+<tr><td>International trophy</td><td style="text-align:right;">+4.3 **</td><td style="text-align:right;">+2.3 *</td><td style="text-align:right;">holds ***</td><td style="text-align:right;">+4.3 **</td></tr>
+<tr><td>Nominated teammates</td><td style="text-align:right;">+0.5 *</td><td style="text-align:right;">+0.4 *</td><td style="text-align:right;">holds **</td><td style="text-align:right;">+0.5 *</td></tr>
+<tr><td>Champions League win</td><td style="text-align:right;">+2.7 (p = .08)</td><td style="text-align:right;">+1.8 (ns)</td><td style="text-align:right;">ns</td><td style="text-align:right;">+2.5 (ns)</td></tr>
+<tr><td>League title</td><td style="text-align:right;">+0.1 (ns)</td><td style="text-align:right;">+0.5 (ns)</td><td style="text-align:right;">p = .09</td><td style="text-align:right;">0.0 (ns)</td></tr>
+</table>
+<p class="small" style="margin-top:32px;">* p &lt; .05 · ** p &lt; .01 · *** p &lt; .001 · ns = not significant. OLS with year fixed effects and robust standard errors, n = 339. The 2022 voting-rule change did not alter the Champions League effect (p = .77).</p>
+<aside>Backup slide for Q&amp;A only.
+
+Likely questions:
+Why 2013? Free Transfermarkt match data starts with the 2012/13 season.
+Why vote share, not rank? Share keeps magnitude and fixes the scoring change. A log version gives the same conclusions.
+Why PCA? The ten stats are highly correlated (goals, league goals, goals per 90). PCA stops that overlap from muddying the regression and gives a 2-D map for clustering.
+Why k = 4? Silhouette scores were flat (about 0.33) for k = 2 to 4; four groups were the most interpretable.
+Is the teammate effect just a good team? We control for trophies and stats, and it holds without Messi and Ronaldo and with a log outcome, but a residual strong-team effect can’t be ruled out.
+Did the 2022 rule change matter? No change in the Champions League effect (p = 0.77).</aside>
+</section>

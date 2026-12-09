@@ -1,0 +1,340 @@
+year,player,player_id,tm_name,how,n_cands,win_minutes
+2013,Cristiano Ronaldo,8198,Cristiano Ronaldo,full,1,4659.0
+2013,Lionel Messi,28003,Lionel Messi,full,1,3835.0
+2013,Franck Ribéry,22068,Franck Ribéry,full,1,3590.0
+2013,Zlatan Ibrahimović,3455,Zlatan Ibrahimović,full,1,3965.0
+2013,Neymar,68290,Neymar,full,1,1015.0
+2013,Andrés Iniesta,7600,Andrés Iniesta,full,1,3892.0
+2013,Robin van Persie,4380,Robin van Persie,full,1,3677.0
+2013,Arjen Robben,4360,Arjen Robben,full,1,2677.0
+2013,Gareth Bale,39381,Gareth Bale,full,1,3234.0
+2013,Andrea Pirlo,5817,Andrea Pirlo,full,1,3856.0
+2013,Radamel Falcao,39152,Radamel Falcao,full,1,3760.0
+2013,Yaya Touré,13091,Yaya Touré,full,1,3629.0
+2013,Robert Lewandowski,38253,Robert Lewandowski,full,1,4262.0
+2013,Philipp Lahm,2219,Philipp Lahm,full,1,4230.0
+2013,Xavi,7607,Xavi,full,1,3731.0
+2013,Mesut Özil,35664,Mesut Özil,full,1,3607.0
+2013,Bastian Schweinsteiger,2514,Bastian Schweinsteiger,full,1,3858.0
+2013,Thomas Müller,58358,Thomas Müller,full,1,3760.0
+2013,Luis Suárez,44352,Luis Suárez,full,1,2930.0
+2013,Edinson Cavani,48280,Edinson Cavani,full,1,3725.0
+2013,Thiago Silva,29241,Thiago Silva,full,1,2636.0
+2013,Eden Hazard,50202,Eden Hazard,full,1,4146.0
+2013,Manuel Neuer,17259,Manuel Neuer,full,1,4710.0
+2014,Cristiano Ronaldo,8198,Cristiano Ronaldo,full,1,3925.0
+2014,Lionel Messi,28003,Lionel Messi,full,1,3832.0
+2014,Manuel Neuer,17259,Manuel Neuer,full,1,4485.0
+2014,Arjen Robben,4360,Arjen Robben,full,1,2046.0
+2014,Thomas Müller,58358,Thomas Müller,full,1,2332.0
+2014,Philipp Lahm,2219,Philipp Lahm,full,1,3864.0
+2014,Neymar,68290,Neymar,full,1,2574.0
+2014,James Rodríguez,88103,James Rodríguez,full,1,3304.0
+2014,Toni Kroos,31909,Toni Kroos,full,1,3800.0
+2014,Ángel Di María,45320,Ángel Di María,full,1,3380.0
+2014,Diego Costa,44779,Diego Costa,full,1,3693.0
+2014,Gareth Bale,39381,Gareth Bale,full,1,4058.0
+2014,Zlatan Ibrahimović,3455,Zlatan Ibrahimović,full,1,2806.0
+2014,Yaya Touré,13091,Yaya Touré,full,1,3646.0
+2014,Mario Götze,74842,Mario Götze,full,1,3415.0
+2014,Karim Benzema,18922,Karim Benzema,full,1,4124.0
+2014,Andrés Iniesta,7600,Andrés Iniesta,full,1,3347.0
+2014,Bastian Schweinsteiger,2514,Bastian Schweinsteiger,full,1,1592.0
+2014,Javier Mascherano,19981,Javier Mascherano,full,1,3544.0
+2014,Thibaut Courtois,108390,Thibaut Courtois,full,1,4554.0
+2014,Eden Hazard,50202,Eden Hazard,full,1,3947.0
+2014,Paul Pogba,122153,Paul Pogba,full,1,3991.0
+2014,Sergio Ramos,25557,Sergio Ramos,full,1,4399.0
+2015,Lionel Messi,28003,Lionel Messi,full,1,4795.0
+2015,Cristiano Ronaldo,8198,Cristiano Ronaldo,full,1,4656.0
+2015,Neymar,68290,Neymar,full,1,4424.0
+2015,Robert Lewandowski,38253,Robert Lewandowski,full,1,4154.0
+2015,Luis Suárez,44352,Luis Suárez,full,1,4844.0
+2015,Thomas Müller,58358,Thomas Müller,full,1,1190.0
+2015,Manuel Neuer,17259,Manuel Neuer,full,1,4636.0
+2015,Eden Hazard,50202,Eden Hazard,full,1,4186.0
+2015,Andrés Iniesta,7600,Andrés Iniesta,full,1,2954.0
+2015,Alexis Sánchez,40433,Alexis Sánchez,full,1,4322.0
+2015,Zlatan Ibrahimović,3455,Zlatan Ibrahimović,full,1,2954.0
+2015,Yaya Touré,13091,Yaya Touré,full,1,2978.0
+2015,Sergio Agüero,26399,Sergio Agüero,full,1,3015.0
+2015,Javier Mascherano,19981,Javier Mascherano,full,1,4436.0
+2015,Paul Pogba,122153,Paul Pogba,full,1,3723.0
+2015,Gareth Bale,39381,Gareth Bale,full,1,3360.0
+2015,Arturo Vidal,37666,Arturo Vidal,full,1,4058.0
+2015,Kevin De Bruyne,88755,Kevin De Bruyne,full,1,4384.0
+2015,James Rodríguez,88103,James Rodríguez,full,1,2448.0
+2015,Karim Benzema,18922,Karim Benzema,full,1,3182.0
+2015,Toni Kroos,31909,Toni Kroos,full,1,4439.0
+2015,Arjen Robben,4360,Arjen Robben,full,1,505.0
+2015,Ivan Rakitić,32467,Ivan Rakitic,full,1,3827.0
+2016,Cristiano Ronaldo,8198,Cristiano Ronaldo,full,1,3981.0
+2016,Lionel Messi,28003,Lionel Messi,full,1,4373.0
+2016,Antoine Griezmann,125781,Antoine Griezmann,full,1,4283.0
+2016,Luis Suárez,44352,Luis Suárez,full,1,4476.0
+2016,Neymar,68290,Neymar,full,1,4348.0
+2016,Gareth Bale,39381,Gareth Bale,full,1,2994.0
+2016,Riyad Mahrez,171424,Riyad Mahrez,full,1,3390.0
+2016,Jamie Vardy,197838,Jamie Vardy,full,1,3264.0
+2016,Gianluigi Buffon,5023,Gianluigi Buffon,full,1,3855.0
+2016,Pepe,14132,Pepe,full,1,3073.0
+2016,Pierre-Emerick Aubameyang,58864,Pierre-Emerick Aubameyang,full,1,3581.0
+2016,Rui Patrício,45026,Rui Patrício,full,1,1080.0
+2016,Zlatan Ibrahimović,3455,Zlatan Ibrahimović,full,1,3708.0
+2016,Paul Pogba,122153,Paul Pogba,full,1,4045.0
+2016,Arturo Vidal,37666,Arturo Vidal,full,1,3029.0
+2016,Robert Lewandowski,38253,Robert Lewandowski,full,1,4153.0
+2016,Toni Kroos,31909,Toni Kroos,full,1,3929.0
+2016,Luka Modrić,27992,Luka Modrić,full,1,3237.0
+2016,Dimitri Payet,37647,Dimitri Payet,full,1,2729.0
+2016,Sergio Agüero,26399,Sergio Agüero,full,1,3435.0
+2016,Kevin De Bruyne,88755,Kevin De Bruyne,full,1,2916.0
+2016,Paulo Dybala,206050,Paulo Dybala,full,1,3120.0
+2016,Diego Godín,54928,Diego Godín,full,1,3939.0
+2016,Gonzalo Higuaín,39153,Gonzalo Higuaín,full,1,3290.0
+2016,Andrés Iniesta,7600,Andrés Iniesta,full,1,3268.0
+2016,Koke,74229,Koke,full,1,4811.0
+2016,Hugo Lloris,17965,Hugo Lloris,full,1,3995.0
+2016,Thomas Müller,58358,Thomas Müller,full,1,3605.0
+2016,Manuel Neuer,17259,Manuel Neuer,full,1,4521.0
+2016,Sergio Ramos,25557,Sergio Ramos,full,1,3099.0
+2017,Cristiano Ronaldo,8198,Cristiano Ronaldo,full,1,4109.0
+2017,Lionel Messi,28003,Lionel Messi,full,1,4958.0
+2017,Neymar,68290,Neymar,full,1,4059.0
+2017,Gianluigi Buffon,5023,Gianluigi Buffon,full,1,3900.0
+2017,Luka Modrić,27992,Luka Modrić,full,1,3812.0
+2017,Sergio Ramos,25557,Sergio Ramos,full,1,4498.0
+2017,Kylian Mbappé,342229,Kylian Mbappé,full,1,2866.0
+2017,N'Golo Kanté,225083,N'Golo Kanté,full,1,3409.0
+2017,Robert Lewandowski,38253,Robert Lewandowski,full,1,4200.0
+2017,Harry Kane,132098,Harry Kane,full,1,3687.0
+2017,Edinson Cavani,48280,Edinson Cavani,full,1,3930.0
+2017,Isco,85288,Isco,full,1,2892.0
+2017,Luis Suárez,44352,Luis Suárez,full,1,4374.0
+2017,Kevin De Bruyne,88755,Kevin De Bruyne,full,1,4058.0
+2017,Paulo Dybala,206050,Paulo Dybala,full,1,3788.0
+2017,Marcelo,44501,Marcelo,full,3,3941.0
+2017,Toni Kroos,31909,Toni Kroos,full,1,4067.0
+2017,Antoine Griezmann,125781,Antoine Griezmann,full,1,4567.0
+2017,Eden Hazard,50202,Eden Hazard,full,1,3135.0
+2017,David de Gea,59377,David de Gea,full,1,3780.0
+2017,Pierre-Emerick Aubameyang,58864,Pierre-Emerick Aubameyang,full,1,4151.0
+2017,Leonardo Bonucci,39983,Leonardo Bonucci,full,1,3926.0
+2017,Sadio Mané,200512,Sadio Mané,full,1,2134.0
+2017,Radamel Falcao,39152,Radamel Falcao,full,1,3397.0
+2017,Karim Benzema,18922,Karim Benzema,full,1,3187.0
+2017,Jan Oblak,121483,Jan Oblak,full,1,3731.0
+2017,Mats Hummels,39728,Mats Hummels,full,1,3477.0
+2017,Edin Džeko,28396,Edin Dzeko,full,1,4188.0
+2017,Philippe Coutinho,80444,Philippe Coutinho,full,1,2209.0
+2017,Dries Mertens,56416,Dries Mertens,full,1,3707.0
+2018,Luka Modrić,27992,Luka Modrić,full,1,3222.0
+2018,Cristiano Ronaldo,8198,Cristiano Ronaldo,full,1,3856.0
+2018,Antoine Griezmann,125781,Antoine Griezmann,full,1,4025.0
+2018,Kylian Mbappé,342229,Kylian Mbappé,full,1,2606.0
+2018,Lionel Messi,28003,Lionel Messi,full,1,3989.0
+2018,Mohamed Salah,148455,Mohamed Salah,full,1,4042.0
+2018,Raphaël Varane,164770,Raphaël Varane,full,1,3861.0
+2018,Eden Hazard,50202,Eden Hazard,full,1,3469.0
+2018,Kevin De Bruyne,88755,Kevin De Bruyne,full,1,2919.0
+2018,Harry Kane,132098,Harry Kane,full,1,4071.0
+2018,N'Golo Kanté,225083,N'Golo Kanté,full,1,4127.0
+2018,Neymar,68290,Neymar,full,1,2428.0
+2018,Luis Suárez,44352,Luis Suárez,full,1,4475.0
+2018,Thibaut Courtois,108390,Thibaut Courtois,full,1,3420.0
+2018,Paul Pogba,122153,Paul Pogba,full,1,3450.0
+2018,Sergio Agüero,26399,Sergio Agüero,full,1,2851.0
+2018,Gareth Bale,39381,Gareth Bale,full,1,2571.0
+2018,Karim Benzema,18922,Karim Benzema,full,1,3662.0
+2018,Roberto Firmino,131789,Roberto Firmino,full,1,4006.0
+2018,Ivan Rakitić,32467,Ivan Rakitic,full,1,4229.0
+2018,Sergio Ramos,25557,Sergio Ramos,full,1,3626.0
+2018,Edinson Cavani,48280,Edinson Cavani,full,1,2888.0
+2018,Sadio Mané,200512,Sadio Mané,full,1,3846.0
+2018,Marcelo,44501,Marcelo,full,3,3615.0
+2018,Alisson,105470,Alisson,full,1,4320.0
+2018,Mario Mandžukić,34572,Mario Mandzukic,full,1,2831.0
+2018,Jan Oblak,121483,Jan Oblak,full,1,4440.0
+2018,Diego Godín,54928,Diego Godín,full,1,4056.0
+2018,Isco,85288,Isco,full,1,2551.0
+2018,Hugo Lloris,17965,Hugo Lloris,full,1,3409.0
+2019,Lionel Messi,28003,Lionel Messi,full,1,3634.0
+2019,Virgil van Dijk,139208,Virgil van Dijk,full,1,4710.0
+2019,Cristiano Ronaldo,8198,Cristiano Ronaldo,full,1,3617.0
+2019,Sadio Mané,200512,Sadio Mané,full,1,4339.0
+2019,Mohamed Salah,148455,Mohamed Salah,full,1,4511.0
+2019,Kylian Mbappé,342229,Kylian Mbappé,full,1,2762.0
+2019,Alisson,105470,Alisson,full,1,3819.0
+2019,Robert Lewandowski,38253,Robert Lewandowski,full,1,4321.0
+2019,Bernardo Silva,241641,Bernardo Silva,full,1,3589.0
+2019,Riyad Mahrez,171424,Riyad Mahrez,full,1,2224.0
+2019,Frenkie de Jong,326330,Frenkie de Jong,full,1,4141.0
+2019,Raheem Sterling,134425,Raheem Sterling,full,1,4091.0
+2019,Eden Hazard,50202,Eden Hazard,full,1,3407.0
+2019,Kevin De Bruyne,88755,Kevin De Bruyne,full,1,2244.0
+2019,Matthijs de Ligt,326031,Matthijs de Ligt,full,1,4192.0
+2019,Sergio Agüero,26399,Sergio Agüero,full,1,2949.0
+2019,Roberto Firmino,131789,Roberto Firmino,full,1,3690.0
+2019,Antoine Griezmann,125781,Antoine Griezmann,full,1,3867.0
+2019,Trent Alexander-Arnold,314353,Trent Alexander-Arnold,full,1,3577.0
+2019,Pierre-Emerick Aubameyang,58864,Pierre-Emerick Aubameyang,full,1,3920.0
+2019,Dušan Tadić,36139,Dušan Tadić,full,1,4840.0
+2019,Son Heung-min,91845,Heung-min Son,full,1,3346.0
+2019,Hugo Lloris,17965,Hugo Lloris,full,1,3968.0
+2019,Kalidou Koulibaly,93128,Kalidou Koulibaly,full,1,4078.0
+2019,Marc-André ter Stegen,74857,Marc-André ter Stegen,full,1,4320.0
+2019,Karim Benzema,18922,Karim Benzema,full,1,4210.0
+2019,Georginio Wijnaldum,49499,Georginio Wijnaldum,full,1,3692.0
+2019,João Félix,462250,João Félix,full,1,3237.0
+2019,Marquinhos,181767,Marquinhos,full,1,3272.0
+2019,Donny van de Beek,288255,Donny van de Beek,full,1,4182.0
+2021,Lionel Messi,28003,Lionel Messi,full,1,4068.0
+2021,Robert Lewandowski,38253,Robert Lewandowski,full,1,3904.0
+2021,Jorginho,102017,Jorginho,full,1,3583.0
+2021,Karim Benzema,18922,Karim Benzema,full,1,1159.0
+2021,N'Golo Kanté,225083,N'Golo Kanté,full,1,2851.0
+2021,Cristiano Ronaldo,8198,Cristiano Ronaldo,full,1,4407.0
+2021,Mohamed Salah,148455,Mohamed Salah,full,1,4447.0
+2021,Kevin De Bruyne,88755,Kevin De Bruyne,full,1,2898.0
+2021,Kylian Mbappé,342229,Kylian Mbappé,full,1,3962.0
+2021,Gianluigi Donnarumma,315858,Gianluigi Donnarumma,full,1,4140.0
+2021,Erling Haaland,418560,Erling Haaland,full,1,3746.0
+2021,Romelu Lukaku,96341,Romelu Lukaku,full,1,3780.0
+2021,Giorgio Chiellini,29260,Giorgio Chiellini,full,1,2191.0
+2021,Leonardo Bonucci,39983,Leonardo Bonucci,full,1,3324.0
+2021,Raheem Sterling,134425,Raheem Sterling,full,1,3199.0
+2021,Neymar,68290,Neymar,full,1,2476.0
+2021,Luis Suárez,44352,Luis Suárez,full,2,3410.0
+2021,Simon Kjær,48859,Simon Kjær,full,1,3066.0
+2021,Mason Mount,346483,Mason Mount,full,1,4213.0
+2021,Riyad Mahrez,171424,Riyad Mahrez,full,1,3092.0
+2021,Bruno Fernandes,240306,Bruno Fernandes,full,1,4982.0
+2021,Lautaro Martínez,406625,Lautaro Martínez,full,1,3555.0
+2021,Harry Kane,132098,Harry Kane,full,1,3741.0
+2021,Pedri,683840,Pedri,full,1,3468.0
+2021,Phil Foden,406635,Phil Foden,full,1,3087.0
+2021,Gerard Moreno,177467,Gerard Moreno,full,1,3835.0
+2021,Nicolò Barella,255942,Nicolò Barella,full,1,4363.0
+2021,Rúben Dias,258004,Rúben Dias,full,1,4710.0
+2021,Luka Modrić,27992,Luka Modrić,full,1,724.0
+2021,Cesar Azpilicueta,57500,César Azpilicueta,full,1,3909.0
+2022,Karim Benzema,18922,Karim Benzema,full,1,3919.0
+2022,Sadio Mané,200512,Sadio Mané,full,1,3948.0
+2022,Kevin De Bruyne,88755,Kevin De Bruyne,full,1,3238.0
+2022,Robert Lewandowski,38253,Robert Lewandowski,full,1,4006.0
+2022,Mohamed Salah,148455,Mohamed Salah,full,1,3984.0
+2022,Kylian Mbappé,342229,Kylian Mbappé,full,1,3706.0
+2022,Thibaut Courtois,108390,Thibaut Courtois,full,1,4770.0
+2022,Vinícius Júnior,371998,Vinicius Junior,full,1,4275.0
+2022,Luka Modrić,27992,Luka Modrić,full,1,3435.0
+2022,Erling Haaland,418560,Erling Haaland,full,1,2478.0
+2022,Son Heung-min,91845,Heung-min Son,full,1,3228.0
+2022,Riyad Mahrez,171424,Riyad Mahrez,full,1,2828.0
+2022,Sébastien Haller,181375,Sébastien Haller,full,1,3494.0
+2022,Fabinho,225693,Fabinho,full,1,3499.0
+2022,Rafael Leão,357164,Rafael Leão,full,1,3202.0
+2022,Virgil van Dijk,139208,Virgil van Dijk,full,1,4411.0
+2022,Casemiro,16306,Casemiro,full,1,3928.0
+2022,Luis Díaz,480692,Luis Díaz,full,1,3761.0
+2022,Dušan Vlahović,357498,Dušan Vlahović,full,1,3680.0
+2022,Cristiano Ronaldo,8198,Cristiano Ronaldo,full,1,3221.0
+2022,Harry Kane,132098,Harry Kane,full,1,3535.0
+2022,Trent Alexander-Arnold,314353,Trent Alexander-Arnold,full,1,4023.0
+2022,Phil Foden,406635,Phil Foden,full,1,3108.0
+2022,Bernardo Silva,241641,Bernardo Silva,full,1,4038.0
+2022,João Cancelo,182712,João Cancelo,full,1,4668.0
+2022,Joshua Kimmich,161056,Joshua Kimmich,full,1,3495.0
+2022,Mike Maignan,182906,Mike Maignan,full,1,3540.0
+2022,Christopher Nkunku,344381,Christopher Nkunku,full,1,4363.0
+2022,Darwin Núñez,546543,Darwin Núñez,full,1,2679.0
+2022,Antonio Rüdiger,86202,Antonio Rüdiger,full,1,4716.0
+2023,Lionel Messi,28003,Lionel Messi,full,1,3457.0
+2023,Erling Haaland,418560,Erling Haaland,full,1,3934.0
+2023,Kylian Mbappé,342229,Kylian Mbappé,full,1,3474.0
+2023,Kevin De Bruyne,88755,Kevin De Bruyne,full,1,3477.0
+2023,Rodri,357565,Rodri,full,1,4221.0
+2023,Vinícius Júnior,371998,Vinicius Junior,full,1,4759.0
+2023,Julián Álvarez,576024,Julián Alvarez,full,1,2314.0
+2023,Victor Osimhen,401923,Victor Osimhen,full,1,3022.0
+2023,Bernardo Silva,241641,Bernardo Silva,full,1,3470.0
+2023,Luka Modrić,27992,Luka Modrić,full,1,3163.0
+2023,Mohamed Salah,148455,Mohamed Salah,full,1,4121.0
+2023,Robert Lewandowski,38253,Robert Lewandowski,full,1,3954.0
+2023,Yassine Bounou,207834,Yassine Bounou,full,1,3186.0
+2023,İlkay Gündoğan,53622,İlkay Gündoğan,full,1,3611.0
+2023,Emiliano Martínez,111873,Emiliano Martínez,full,2,3140.0
+2023,Karim Benzema,18922,Karim Benzema,full,1,3631.0
+2023,Khvicha Kvaratskhelia,502670,Khvicha Kvaratskhelia,full,1,3239.0
+2023,Jude Bellingham,581678,Jude Bellingham,full,1,3467.0
+2023,Harry Kane,132098,Harry Kane,full,1,4243.0
+2023,Lautaro Martínez,406625,Lautaro Martínez,full,1,4118.0
+2023,Antoine Griezmann,125781,Antoine Griezmann,full,1,3625.0
+2023,Kim Min-jae,503482,Min-jae Kim,full,1,3878.0
+2023,André Onana,234509,André Onana,full,1,3720.0
+2023,Bukayo Saka,433177,Bukayo Saka,full,1,3744.0
+2023,Joško Gvardiol,475959,Josko Gvardiol,full,1,3005.0
+2023,Jamal Musiala,580195,Jamal Musiala,full,1,2966.0
+2023,Nicolò Barella,255942,Nicolò Barella,full,1,4029.0
+2023,Randal Kolo Muani,487969,Randal Kolo Muani,full,1,3634.0
+2023,Martin Ødegaard,316264,Martin Ødegaard,full,1,3404.0
+2023,Rúben Dias,258004,Rúben Dias,full,1,3288.0
+2024,Rodri,357565,Rodri,full,1,4327.0
+2024,Vinícius Júnior,371998,Vinicius Junior,full,1,3084.0
+2024,Jude Bellingham,581678,Jude Bellingham,full,1,3644.0
+2024,Dani Carvajal,138927,Daniel Carvajal,last,1,3351.0
+2024,Erling Haaland,418560,Erling Haaland,full,1,3745.0
+2024,Kylian Mbappé,342229,Kylian Mbappé,full,1,3329.0
+2024,Lautaro Martínez,406625,Lautaro Martínez,full,1,3461.0
+2024,Lamine Yamal,937958,Lamine Yamal,full,1,2957.0
+2024,Toni Kroos,31909,Toni Kroos,full,1,3181.0
+2024,Harry Kane,132098,Harry Kane,full,1,3934.0
+2024,Phil Foden,406635,Phil Foden,full,1,4276.0
+2024,Florian Wirtz,598577,Florian Wirtz,full,1,3475.0
+2024,Dani Olmo,293385,Dani Olmo,full,1,1715.0
+2024,Ademola Lookman,406040,Ademola Lookman,full,1,2809.0
+2024,Nico Williams,709187,Nico Williams,full,1,2729.0
+2024,Granit Xhaka,111455,Granit Xhaka,full,1,4156.0
+2024,Federico Valverde,369081,Federico Valverde,full,1,4280.0
+2024,Emiliano Martínez,111873,Emiliano Martínez,full,2,3330.0
+2024,Martin Ødegaard,316264,Martin Ødegaard,full,1,4053.0
+2024,Hakan Çalhanoğlu,126414,Hakan Çalhanoğlu,full,1,3260.0
+2024,Bukayo Saka,433177,Bukayo Saka,full,1,3865.0
+2024,Antonio Rüdiger,86202,Antonio Rüdiger,full,1,4076.0
+2024,Rúben Dias,258004,Rúben Dias,full,1,3818.0
+2024,William Saliba,495666,William Saliba,full,1,4502.0
+2024,Cole Palmer,568177,Cole Palmer,full,1,3734.0
+2024,Declan Rice,357662,Declan Rice,full,1,4274.0
+2024,Vitinha,487469,Vitinha,full,2,3133.0
+2024,Álex Grimaldo,193082,Alejandro Grimaldo,last,1,4077.0
+2024,Artem Dovbyk,343537,Artem Dovbyk,full,1,2767.0
+2024,Mats Hummels,39728,Mats Hummels,full,1,2932.0
+2025,Ousmane Dembélé,288230,Ousmane Dembélé,full,1,3190.0
+2025,Lamine Yamal,937958,Lamine Yamal,full,1,4553.0
+2025,Vitinha,487469,Vitinha,full,2,4203.0
+2025,Mohamed Salah,148455,Mohamed Salah,full,1,4189.0
+2025,Raphinha,411295,Raphinha,full,1,4661.0
+2025,Achraf Hakimi,398073,Achraf Hakimi,full,1,4290.0
+2025,Kylian Mbappé,342229,Kylian Mbappé,full,1,4682.0
+2025,Cole Palmer,568177,Cole Palmer,full,1,3896.0
+2025,Gianluigi Donnarumma,315858,Gianluigi Donnarumma,full,1,4192.0
+2025,Nuno Mendes,616341,Nuno Mendes,full,1,3747.0
+2025,Pedri,683840,Pedri,full,1,4647.0
+2025,Khvicha Kvaratskhelia,502670,Khvicha Kvaratskhelia,full,1,3464.0
+2025,Harry Kane,132098,Harry Kane,full,1,3958.0
+2025,Désiré Doué,914562,Désiré Doué,full,1,3094.0
+2025,Viktor Gyökeres,325443,Viktor Gyökeres,full,1,3755.0
+2025,Vinícius Júnior,371998,Vinicius Junior,full,1,4539.0
+2025,Robert Lewandowski,38253,Robert Lewandowski,full,1,3929.0
+2025,Scott McTominay,315969,Scott McTominay,full,1,3021.0
+2025,João Neves,670681,João Neves,full,1,3869.0
+2025,Lautaro Martínez,406625,Lautaro Martínez,full,1,4076.0
+2025,Serhou Guirassy,270541,Serhou Guirassy,full,1,4244.0
+2025,Alexis Mac Allister,534033,Alexis Mac Allister,full,1,3285.0
+2025,Jude Bellingham,581678,Jude Bellingham,full,1,4705.0
+2025,Fabián Ruiz,350219,Fabián Ruiz,full,1,3557.0
+2025,Denzel Dumfries,321528,Denzel Dumfries,full,1,3340.0
+2025,Erling Haaland,418560,Erling Haaland,full,1,4043.0
+2025,Declan Rice,357662,Declan Rice,full,1,3886.0
+2025,Virgil van Dijk,139208,Virgil van Dijk,full,1,4170.0
+2025,Florian Wirtz,598577,Florian Wirtz,full,1,3392.0
+2025,Michael Olise,566723,Michael Olise,full,1,3842.0

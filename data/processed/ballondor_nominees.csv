@@ -1,0 +1,340 @@
+year,rank,player,clubs,position,nationality,score,score_type,vote_share,winner
+2013,1,Cristiano Ronaldo,Real Madrid,,Portugal,27.99,percent,0.279816055183445,True
+2013,2,Lionel Messi,Barcelona,,Argentina,24.72,percent,0.24712586224132763,False
+2013,3,Franck Ribéry,Bayern Munich,,France,23.36,percent,0.23352994101769473,False
+2013,4,Zlatan Ibrahimović,Paris Saint-Germain,,Sweden,5.29,percent,0.052884134759572134,False
+2013,5,Neymar,Santos|Barcelona,,Brazil,3.17,percent,0.03169049285214436,False
+2013,6,Andrés Iniesta,Barcelona,,Spain,2.08,percent,0.02079376187143857,False
+2013,7,Robin van Persie,Manchester United,,Netherlands,1.79,percent,0.017894631610516847,False
+2013,8,Arjen Robben,Bayern Munich,,Netherlands,1.77,percent,0.017694691592522245,False
+2013,9,Gareth Bale,Tottenham Hotspur|Real Madrid,,Wales,1.32,percent,0.01319604118764371,False
+2013,10,Andrea Pirlo,Juventus,,Italy,1.11,percent,0.011096670998700393,False
+2013,11,Radamel Falcao,Atlético Madrid|Monaco,,Colombia,1.08,percent,0.010796760971708489,False
+2013,12,Yaya Touré,Manchester City,,Ivory Coast,0.99,percent,0.009897030890732782,False
+2013,13,Robert Lewandowski,Borussia Dortmund,,Poland,0.92,percent,0.009197240827751677,False
+2013,14,Philipp Lahm,Bayern Munich,,Germany,0.82,percent,0.008197540737778668,False
+2013,14,Xavi,Barcelona,,Spain,0.82,percent,0.008197540737778668,False
+2013,16,Mesut Özil,Real Madrid|Arsenal,,Germany,0.71,percent,0.007097870638808358,False
+2013,17,Bastian Schweinsteiger,Bayern Munich,,Germany,0.43,percent,0.004298710386883935,False
+2013,17,Thomas Müller,Bayern Munich,,Germany,0.43,percent,0.004298710386883935,False
+2013,19,Luis Suárez,Liverpool,,Uruguay,0.39,percent,0.0038988303508947324,False
+2013,20,Edinson Cavani,Napoli|Paris Saint-Germain,,Uruguay,0.36,percent,0.0035989203239028293,False
+2013,21,Thiago Silva,Paris Saint-Germain,,Brazil,0.24,percent,0.0023992802159352195,False
+2013,22,Eden Hazard,Chelsea,,Belgium,0.16,percent,0.0015995201439568132,False
+2013,23,Manuel Neuer,Bayern Munich,,Germany,0.08,percent,0.0007997600719784066,False
+2014,1,Cristiano Ronaldo,Real Madrid,,Portugal,37.66,percent,0.3766,True
+2014,2,Lionel Messi,Barcelona,,Argentina,15.76,percent,0.1576,False
+2014,3,Manuel Neuer,Bayern Munich,,Germany,15.72,percent,0.1572,False
+2014,4,Arjen Robben,Bayern Munich,,Netherlands,7.17,percent,0.0717,False
+2014,5,Thomas Müller,Bayern Munich,,Germany,5.42,percent,0.0542,False
+2014,6,Philipp Lahm,Bayern Munich,,Germany,2.9,percent,0.028999999999999998,False
+2014,7,Neymar,Barcelona,,Brazil,2.21,percent,0.022099999999999998,False
+2014,8,James Rodríguez,Monaco|Real Madrid,,Colombia,1.47,percent,0.0147,False
+2014,9,Toni Kroos,Bayern Munich|Real Madrid,,Germany,1.43,percent,0.0143,False
+2014,10,Ángel Di María,Real Madrid|Manchester United,,Argentina,1.29,percent,0.0129,False
+2014,11,Diego Costa,Atlético Madrid|Chelsea,,Spain,1.02,percent,0.0102,False
+2014,12,Gareth Bale,Real Madrid,,Wales,1.0,percent,0.01,False
+2014,13,Zlatan Ibrahimović,Paris Saint-Germain,,Sweden,1.0,percent,0.01,False
+2014,14,Yaya Touré,Manchester City,,Ivory Coast,0.86,percent,0.0086,False
+2014,15,Mario Götze,Bayern Munich,,Germany,0.84,percent,0.0084,False
+2014,16,Karim Benzema,Real Madrid,,France,0.75,percent,0.0075,False
+2014,17,Andrés Iniesta,Barcelona,,Spain,0.67,percent,0.0067,False
+2014,18,Bastian Schweinsteiger,Bayern Munich,,Germany,0.57,percent,0.005699999999999999,False
+2014,19,Javier Mascherano,Barcelona,,Argentina,0.55,percent,0.0055000000000000005,False
+2014,20,Thibaut Courtois,Atlético Madrid|Chelsea,,Belgium,0.51,percent,0.0051,False
+2014,21,Eden Hazard,Chelsea,,Belgium,0.47,percent,0.004699999999999999,False
+2014,22,Paul Pogba,Juventus,,France,0.4,percent,0.004,False
+2014,23,Sergio Ramos,Real Madrid,,Spain,0.33,percent,0.0033,False
+2015,1,Lionel Messi,Barcelona,,Argentina,41.33,percent,0.41327479023779545,True
+2015,2,Cristiano Ronaldo,Real Madrid,,Portugal,27.76,percent,0.2775830674328866,False
+2015,3,Neymar,Barcelona,,Brazil,7.86,percent,0.07859520569245276,False
+2015,4,Robert Lewandowski,Bayern Munich,,Poland,4.17,percent,0.04169745645515623,False
+2015,5,Luis Suárez,Barcelona,,Uruguay,3.38,percent,0.033797938325762125,False
+2015,6,Thomas Müller,Bayern Munich,,Germany,2.21,percent,0.022098651982229083,False
+2015,7,Manuel Neuer,Bayern Munich,,Germany,1.97,percent,0.01969879837329923,False
+2015,8,Eden Hazard,Chelsea,,Belgium,1.33,percent,0.013299188749486282,False
+2015,9,Andrés Iniesta,Barcelona,,Spain,1.24,percent,0.012399243646137585,False
+2015,10,Alexis Sánchez,Arsenal,,Chile,1.18,percent,0.01179928024390512,False
+2015,11,Zlatan Ibrahimović,Paris Saint-Germain,,Sweden,1.13,percent,0.011299310742044735,False
+2015,12,Yaya Touré,Manchester City,,Ivory Coast,0.89,percent,0.00889945713311488,False
+2015,13,Sergio Agüero,Manchester City,,Argentina,0.86,percent,0.008599475431998647,False
+2015,14,Javier Mascherano,Barcelona,,Argentina,0.79,percent,0.007899518129394108,False
+2015,15,Paul Pogba,Juventus,,France,0.72,percent,0.0071995608267895654,False
+2015,16,Gareth Bale,Real Madrid,,Wales,0.65,percent,0.006499603524185025,False
+2015,17,Arturo Vidal,Juventus|Bayern Munich,,Chile,0.58,percent,0.005799646221580483,False
+2015,18,Kevin De Bruyne,VfL Wolfsburg|Manchester City,,Belgium,0.47,percent,0.004699713317487633,False
+2015,19,James Rodríguez,Real Madrid,,Colombia,0.45,percent,0.004499725516743478,False
+2015,20,Karim Benzema,Real Madrid,,France,0.4,percent,0.003999756014883092,False
+2015,21,Toni Kroos,Real Madrid,,Germany,0.2931,percent,0.002930821219905586,False
+2015,22,Arjen Robben,Bayern Munich,,Netherlands,0.293,percent,0.0029298212809018647,False
+2015,23,Ivan Rakitić,Barcelona,,Croatia,0.05,percent,0.0004999695018603865,False
+2016,1,Cristiano Ronaldo,Real Madrid,,,745.0,points,0.47848426461143223,True
+2016,2,Lionel Messi,Barcelona,,,316.0,points,0.2029543994861914,False
+2016,3,Antoine Griezmann,Atlético Madrid,,,198.0,points,0.12716763005780346,False
+2016,4,Luis Suárez,Barcelona,,,91.0,points,0.05844572896596018,False
+2016,5,Neymar,Barcelona,,,68.0,points,0.04367373153500321,False
+2016,6,Gareth Bale,Real Madrid,,,60.0,points,0.038535645472061654,False
+2016,7,Riyad Mahrez,Leicester City,,,20.0,points,0.012845215157353885,False
+2016,8,Jamie Vardy,Leicester City,,,11.0,points,0.007064868336544637,False
+2016,9,Gianluigi Buffon,Juventus,,,8.0,points,0.005138086062941554,False
+2016,9,Pepe,Real Madrid,,,8.0,points,0.005138086062941554,False
+2016,11,Pierre-Emerick Aubameyang,Borussia Dortmund,,,7.0,points,0.00449582530507386,False
+2016,12,Rui Patrício,Sporting CP,,,6.0,points,0.0038535645472061657,False
+2016,13,Zlatan Ibrahimović,Paris Saint-Germain|Manchester United,,,5.0,points,0.0032113037893384713,False
+2016,14,Paul Pogba,Juventus|Manchester United,,,4.0,points,0.002569043031470777,False
+2016,14,Arturo Vidal,Bayern Munich,,,4.0,points,0.002569043031470777,False
+2016,16,Robert Lewandowski,Bayern Munich,,,3.0,points,0.0019267822736030828,False
+2016,17,Toni Kroos,Real Madrid,,,1.0,points,0.0006422607578676942,False
+2016,17,Luka Modrić,Real Madrid,,,1.0,points,0.0006422607578676942,False
+2016,17,Dimitri Payet,West Ham United,,,1.0,points,0.0006422607578676942,False
+2016,20,Sergio Agüero,Manchester City,,,0.0,points,0.0,False
+2016,20,Kevin De Bruyne,Manchester City,,,0.0,points,0.0,False
+2016,20,Paulo Dybala,Juventus,,,0.0,points,0.0,False
+2016,20,Diego Godín,Atlético Madrid,,,0.0,points,0.0,False
+2016,20,Gonzalo Higuaín,Napoli|Juventus,,,0.0,points,0.0,False
+2016,20,Andrés Iniesta,Barcelona,,,0.0,points,0.0,False
+2016,20,Koke,Atlético Madrid,,,0.0,points,0.0,False
+2016,20,Hugo Lloris,Tottenham Hotspur,,,0.0,points,0.0,False
+2016,20,Thomas Müller,Bayern Munich,,,0.0,points,0.0,False
+2016,20,Manuel Neuer,Bayern Munich,,,0.0,points,0.0,False
+2016,20,Sergio Ramos,Real Madrid,,,0.0,points,0.0,False
+2017,1,Cristiano Ronaldo,Real Madrid,,,946.0,points,0.3359375,True
+2017,2,Lionel Messi,Barcelona,,,670.0,points,0.23792613636363635,False
+2017,3,Neymar,Barcelona|Paris Saint-Germain,,,361.0,points,0.12819602272727273,False
+2017,4,Gianluigi Buffon,Juventus,,,221.0,points,0.07848011363636363,False
+2017,5,Luka Modrić,Real Madrid,,,84.0,points,0.029829545454545456,False
+2017,6,Sergio Ramos,Real Madrid,,,71.0,points,0.02521306818181818,False
+2017,7,Kylian Mbappé,Monaco|Paris Saint-Germain,,,48.0,points,0.017045454545454544,False
+2017,8,N'Golo Kanté,Chelsea,,,47.0,points,0.016690340909090908,False
+2017,9,Robert Lewandowski,Bayern Munich,,,45.0,points,0.015980113636363636,False
+2017,10,Harry Kane,Tottenham Hotspur,,,36.0,points,0.01278409090909091,False
+2017,11,Edinson Cavani,Paris Saint-Germain,,,32.0,points,0.011363636363636364,False
+2017,12,Isco,Real Madrid,,,28.0,points,0.009943181818181818,False
+2017,13,Luis Suárez,Barcelona,,,27.0,points,0.009588068181818182,False
+2017,14,Kevin De Bruyne,Manchester City,,,25.0,points,0.00887784090909091,False
+2017,15,Paulo Dybala,Juventus,,,23.0,points,0.008167613636363636,False
+2017,16,Marcelo,Real Madrid,,,21.0,points,0.007457386363636364,False
+2017,17,Toni Kroos,Real Madrid,,,20.0,points,0.007102272727272727,False
+2017,18,Antoine Griezmann,Atlético Madrid,,,17.0,points,0.006036931818181818,False
+2017,19,Eden Hazard,Chelsea,,,16.0,points,0.005681818181818182,False
+2017,20,David de Gea,Manchester United,,,15.0,points,0.005326704545454545,False
+2017,21,Pierre-Emerick Aubameyang,Borussia Dortmund,,,14.0,points,0.004971590909090909,False
+2017,21,Leonardo Bonucci,Juventus|Milan,,,14.0,points,0.004971590909090909,False
+2017,23,Sadio Mané,Liverpool,,,10.0,points,0.0035511363636363635,False
+2017,24,Radamel Falcao,Monaco,,,9.0,points,0.0031960227272727275,False
+2017,25,Karim Benzema,Real Madrid,,,7.0,points,0.0024857954545454545,False
+2017,26,Jan Oblak,Atlético Madrid,,,4.0,points,0.0014204545454545455,False
+2017,27,Mats Hummels,Bayern Munich,,,3.0,points,0.001065340909090909,False
+2017,28,Edin Džeko,Roma,,,2.0,points,0.0007102272727272727,False
+2017,29,Philippe Coutinho,Liverpool,,,0.0,points,0.0,False
+2017,29,Dries Mertens,Napoli,,,0.0,points,0.0,False
+2018,1,Luka Modrić,Real Madrid,,,753.0,points,0.26145833333333335,True
+2018,2,Cristiano Ronaldo,Real Madrid|Juventus,,,476.0,points,0.16527777777777777,False
+2018,3,Antoine Griezmann,Atlético Madrid,,,414.0,points,0.14375,False
+2018,4,Kylian Mbappé,Paris Saint-Germain,,,347.0,points,0.12048611111111111,False
+2018,5,Lionel Messi,Barcelona,,,280.0,points,0.09722222222222222,False
+2018,6,Mohamed Salah,Liverpool,,,188.0,points,0.06527777777777778,False
+2018,7,Raphaël Varane,Real Madrid,,,121.0,points,0.04201388888888889,False
+2018,8,Eden Hazard,Chelsea,,,119.0,points,0.04131944444444444,False
+2018,9,Kevin De Bruyne,Manchester City,,,29.0,points,0.010069444444444445,False
+2018,10,Harry Kane,Tottenham Hotspur,,,25.0,points,0.008680555555555556,False
+2018,11,N'Golo Kanté,Chelsea,,,24.0,points,0.008333333333333333,False
+2018,12,Neymar,Paris Saint-Germain,,,19.0,points,0.006597222222222222,False
+2018,13,Luis Suárez,Barcelona,,,17.0,points,0.005902777777777778,False
+2018,14,Thibaut Courtois,Chelsea|Real Madrid,,,12.0,points,0.004166666666666667,False
+2018,15,Paul Pogba,Manchester United,,,9.0,points,0.003125,False
+2018,16,Sergio Agüero,Manchester City,,,7.0,points,0.0024305555555555556,False
+2018,17,Gareth Bale,Real Madrid,,,6.0,points,0.0020833333333333333,False
+2018,17,Karim Benzema,Real Madrid,,,6.0,points,0.0020833333333333333,False
+2018,19,Roberto Firmino,Liverpool,,,4.0,points,0.001388888888888889,False
+2018,19,Ivan Rakitić,Barcelona,,,4.0,points,0.001388888888888889,False
+2018,19,Sergio Ramos,Real Madrid,,,4.0,points,0.001388888888888889,False
+2018,22,Edinson Cavani,Paris Saint-Germain,,,3.0,points,0.0010416666666666667,False
+2018,22,Sadio Mané,Liverpool,,,3.0,points,0.0010416666666666667,False
+2018,22,Marcelo,Real Madrid,,,3.0,points,0.0010416666666666667,False
+2018,25,Alisson,Roma|Liverpool,,,2.0,points,0.0006944444444444445,False
+2018,25,Mario Mandžukić,Juventus,,,2.0,points,0.0006944444444444445,False
+2018,25,Jan Oblak,Atlético Madrid,,,2.0,points,0.0006944444444444445,False
+2018,28,Diego Godín,Atlético Madrid,,,1.0,points,0.00034722222222222224,False
+2018,29,Isco,Real Madrid,,,0.0,points,0.0,False
+2018,29,Hugo Lloris,Tottenham Hotspur,,,0.0,points,0.0,False
+2019,1,Lionel Messi,Barcelona,,,686.0,points,0.24360795454545456,True
+2019,2,Virgil van Dijk,Liverpool,,,679.0,points,0.2411221590909091,False
+2019,3,Cristiano Ronaldo,Juventus,,,476.0,points,0.1690340909090909,False
+2019,4,Sadio Mané,Liverpool,,,347.0,points,0.12322443181818182,False
+2019,5,Mohamed Salah,Liverpool,,,178.0,points,0.06321022727272728,False
+2019,6,Kylian Mbappé,Paris Saint-Germain,,,89.0,points,0.03160511363636364,False
+2019,7,Alisson,Liverpool,,,67.0,points,0.023792613636363636,False
+2019,8,Robert Lewandowski,Bayern Munich,,,44.0,points,0.015625,False
+2019,9,Bernardo Silva,Manchester City,,,41.0,points,0.01455965909090909,False
+2019,10,Riyad Mahrez,Manchester City,,,33.0,points,0.01171875,False
+2019,11,Frenkie de Jong,Ajax|Barcelona,,,31.0,points,0.011008522727272728,False
+2019,12,Raheem Sterling,Manchester City,,,30.0,points,0.01065340909090909,False
+2019,13,Eden Hazard,Chelsea|Real Madrid,,,25.0,points,0.00887784090909091,False
+2019,14,Kevin De Bruyne,Manchester City,,,14.0,points,0.004971590909090909,False
+2019,15,Matthijs de Ligt,Ajax|Juventus,,,13.0,points,0.004616477272727273,False
+2019,16,Sergio Agüero,Manchester City,,,12.0,points,0.004261363636363636,False
+2019,17,Roberto Firmino,Liverpool,,,11.0,points,0.00390625,False
+2019,18,Antoine Griezmann,Atlético Madrid|Barcelona,,,9.0,points,0.0031960227272727275,False
+2019,19,Trent Alexander-Arnold,Liverpool,,,8.0,points,0.002840909090909091,False
+2019,20,Pierre-Emerick Aubameyang,Arsenal,,,5.0,points,0.0017755681818181818,False
+2019,20,Dušan Tadić,Ajax,,,5.0,points,0.0017755681818181818,False
+2019,22,Son Heung-min,Tottenham Hotspur,,,4.0,points,0.0014204545454545455,False
+2019,23,Hugo Lloris,Tottenham Hotspur,,,3.0,points,0.001065340909090909,False
+2019,24,Kalidou Koulibaly,Napoli,,,2.0,points,0.0007102272727272727,False
+2019,24,Marc-André ter Stegen,Barcelona,,,2.0,points,0.0007102272727272727,False
+2019,26,Karim Benzema,Real Madrid,,,1.0,points,0.0003551136363636364,False
+2019,26,Georginio Wijnaldum,Liverpool,,,1.0,points,0.0003551136363636364,False
+2019,28,João Félix,Benfica|Atlético Madrid,,,0.0,points,0.0,False
+2019,28,Marquinhos,Paris Saint-Germain,,,0.0,points,0.0,False
+2019,28,Donny van de Beek,Ajax,,,0.0,points,0.0,False
+2021,1,Lionel Messi,Paris Saint-Germain,,,613.0,points,0.22536764705882353,True
+2021,2,Robert Lewandowski,Bayern Munich,,,580.0,points,0.21323529411764705,False
+2021,3,Jorginho,Chelsea,,,460.0,points,0.16911764705882354,False
+2021,4,Karim Benzema,Real Madrid,,,239.0,points,0.08786764705882352,False
+2021,5,N'Golo Kanté,Chelsea,,,186.0,points,0.06838235294117648,False
+2021,6,Cristiano Ronaldo,Manchester United,,,178.0,points,0.06544117647058824,False
+2021,7,Mohamed Salah,Liverpool,,,121.0,points,0.04448529411764706,False
+2021,8,Kevin De Bruyne,Manchester City,,,73.0,points,0.026838235294117645,False
+2021,9,Kylian Mbappé,Paris Saint-Germain,,,58.0,points,0.021323529411764706,False
+2021,10,Gianluigi Donnarumma,Paris Saint-Germain,,,36.0,points,0.013235294117647059,False
+2021,11,Erling Haaland,Borussia Dortmund,,,33.0,points,0.01213235294117647,False
+2021,12,Romelu Lukaku,Chelsea,,,26.0,points,0.009558823529411765,False
+2021,12,Giorgio Chiellini,Juventus,,,26.0,points,0.009558823529411765,False
+2021,14,Leonardo Bonucci,Juventus,,,18.0,points,0.006617647058823529,False
+2021,15,Raheem Sterling,Manchester City,,,10.0,points,0.003676470588235294,False
+2021,16,Neymar,Paris Saint-Germain,,,9.0,points,0.0033088235294117647,False
+2021,17,Luis Suárez,Atlético Madrid,,,8.0,points,0.0029411764705882353,False
+2021,17,Simon Kjær,Milan,,,8.0,points,0.0029411764705882353,False
+2021,19,Mason Mount,Chelsea,,,7.0,points,0.002573529411764706,False
+2021,19,Riyad Mahrez,Manchester City,,,7.0,points,0.002573529411764706,False
+2021,21,Bruno Fernandes,Manchester United,,,6.0,points,0.0022058823529411764,False
+2021,21,Lautaro Martínez,Inter Milan,,,6.0,points,0.0022058823529411764,False
+2021,23,Harry Kane,Tottenham Hotspur,,,4.0,points,0.0014705882352941176,False
+2021,24,Pedri,Barcelona,,,3.0,points,0.0011029411764705882,False
+2021,25,Phil Foden,Manchester City,,,2.0,points,0.0007352941176470588,False
+2021,26,Gerard Moreno,Villarreal,,,1.0,points,0.0003676470588235294,False
+2021,26,Nicolò Barella,Inter Milan,,,1.0,points,0.0003676470588235294,False
+2021,26,Rúben Dias,Manchester City,,,1.0,points,0.0003676470588235294,False
+2021,29,Luka Modrić,Real Madrid,,,0.0,points,0.0,False
+2021,29,Cesar Azpilicueta,Chelsea,,,0.0,points,0.0,False
+2022,1,Karim Benzema,Real Madrid,Forward,France,549.0,points,0.3689516129032258,True
+2022,2,Sadio Mané,Liverpool,Forward,Senegal,193.0,points,0.1297043010752688,False
+2022,3,Kevin De Bruyne,Manchester City,Midfielder,Belgium,175.0,points,0.11760752688172044,False
+2022,4,Robert Lewandowski,Bayern Munich,Forward,Poland,170.0,points,0.11424731182795698,False
+2022,5,Mohamed Salah,Liverpool,Forward,Egypt,116.0,points,0.07795698924731183,False
+2022,6,Kylian Mbappé,Paris Saint-Germain,Forward,France,85.0,points,0.05712365591397849,False
+2022,7,Thibaut Courtois,Real Madrid,Goalkeeper,Belgium,82.0,points,0.05510752688172043,False
+2022,8,Vinícius Júnior,Real Madrid,Forward,Brazil,61.0,points,0.04099462365591398,False
+2022,9,Luka Modrić,Real Madrid,Midfielder,Croatia,20.0,points,0.013440860215053764,False
+2022,10,Erling Haaland,Borussia Dortmund,Forward,Norway,18.0,points,0.012096774193548387,False
+2022,11,Son Heung-min,Tottenham Hotspur,Forward,South Korea,5.0,points,0.003360215053763441,False
+2022,12,Riyad Mahrez,Manchester City,Midfielder,Algeria,4.0,points,0.002688172043010753,False
+2022,13,Sébastien Haller,Ajax,Forward,Ivory Coast,2.0,points,0.0013440860215053765,False
+2022,14,Fabinho,Liverpool,Midfielder,Brazil,2.0,points,0.0013440860215053765,False
+2022,14,Rafael Leão,AC Milan,Forward,Portugal,2.0,points,0.0013440860215053765,False
+2022,16,Virgil van Dijk,Liverpool,Defender,Netherlands,1.0,points,0.0006720430107526882,False
+2022,17,Casemiro,Real Madrid,Midfielder,Brazil,1.0,points,0.0006720430107526882,False
+2022,17,Luis Díaz,Liverpool,Midfielder,Colombia,1.0,points,0.0006720430107526882,False
+2022,17,Dušan Vlahović,Juventus,Forward,Serbia,1.0,points,0.0006720430107526882,False
+2022,20,Cristiano Ronaldo,Manchester United,Forward,Portugal,0.0,points,0.0,False
+2022,20,Harry Kane,Tottenham Hotspur,Forward,England,0.0,points,0.0,False
+2022,20,Trent Alexander-Arnold,Liverpool,Defender,England,0.0,points,0.0,False
+2022,20,Phil Foden,Manchester City,Midfielder,England,0.0,points,0.0,False
+2022,20,Bernardo Silva,Manchester City,Midfielder,Portugal,0.0,points,0.0,False
+2022,20,João Cancelo,Manchester City,Defender,Portugal,0.0,points,0.0,False
+2022,20,Joshua Kimmich,Bayern Munich,Midfielder,Germany,0.0,points,0.0,False
+2022,20,Mike Maignan,AC Milan,Goalkeeper,France,0.0,points,0.0,False
+2022,20,Christopher Nkunku,RB Leipzig,Forward,France,0.0,points,0.0,False
+2022,20,Darwin Núñez,Benfica,Forward,Uruguay,0.0,points,0.0,False
+2022,20,Antonio Rüdiger,Chelsea,Defender,Germany,0.0,points,0.0,False
+2023,1,Lionel Messi,Inter Miami,Forward,Argentina,462.0,points,0.3138586956521739,True
+2023,2,Erling Haaland,Manchester City,Forward,Norway,357.0,points,0.2425271739130435,False
+2023,3,Kylian Mbappé,Paris Saint-Germain,Forward,France,270.0,points,0.18342391304347827,False
+2023,4,Kevin De Bruyne,Manchester City,Midfielder,Belgium,100.0,points,0.06793478260869565,False
+2023,5,Rodri,Manchester City,Midfielder,Spain,57.0,points,0.03872282608695652,False
+2023,6,Vinícius Júnior,Real Madrid,Forward,Brazil,49.0,points,0.03328804347826087,False
+2023,7,Julián Álvarez,Manchester City,Forward,Argentina,28.0,points,0.019021739130434784,False
+2023,8,Victor Osimhen,Napoli,Forward,Nigeria,24.0,points,0.016304347826086956,False
+2023,9,Bernardo Silva,Manchester City,Midfielder,Portugal,20.0,points,0.01358695652173913,False
+2023,10,Luka Modrić,Real Madrid,Midfielder,Croatia,19.0,points,0.012907608695652174,False
+2023,11,Mohamed Salah,Liverpool,Forward,Egypt,13.0,points,0.008831521739130434,False
+2023,12,Robert Lewandowski,Barcelona,Forward,Poland,12.0,points,0.008152173913043478,False
+2023,13,Yassine Bounou,Sevilla,Goalkeeper,Morocco,10.0,points,0.006793478260869565,False
+2023,14,İlkay Gündoğan,Manchester City,Midfielder,Germany,8.0,points,0.005434782608695652,False
+2023,15,Emiliano Martínez,Aston Villa,Goalkeeper,Argentina,7.0,points,0.004755434782608696,False
+2023,16,Karim Benzema,Real Madrid,Forward,France,6.0,points,0.004076086956521739,False
+2023,17,Khvicha Kvaratskhelia,Napoli,Forward,Georgia,6.0,points,0.004076086956521739,False
+2023,18,Jude Bellingham,Borussia Dortmund,Midfielder,England,5.0,points,0.0033967391304347825,False
+2023,19,Harry Kane,Tottenham Hotspur,Forward,England,4.0,points,0.002717391304347826,False
+2023,20,Lautaro Martínez,Inter Milan,Forward,Argentina,4.0,points,0.002717391304347826,False
+2023,21,Antoine Griezmann,Atlético Madrid,Forward,France,4.0,points,0.002717391304347826,False
+2023,22,Kim Min-jae,Napoli,Defender,South Korea,3.0,points,0.0020380434782608695,False
+2023,23,André Onana,Inter Milan,Goalkeeper,Cameroon,2.0,points,0.001358695652173913,False
+2023,24,Bukayo Saka,Arsenal,Forward,England,1.0,points,0.0006793478260869565,False
+2023,25,Joško Gvardiol,RB Leipzig,Defender,Croatia,1.0,points,0.0006793478260869565,False
+2023,26,Jamal Musiala,Bayern Munich,Midfielder,Germany,0.0,points,0.0,False
+2023,27,Nicolò Barella,Inter Milan,Midfielder,Italy,0.0,points,0.0,False
+2023,28,Randal Kolo Muani,Eintracht Frankfurt,Forward,France,0.0,points,0.0,False
+2023,28,Martin Ødegaard,Arsenal,Midfielder,Norway,0.0,points,0.0,False
+2023,30,Rúben Dias,Manchester City,Defender,Portugal,0.0,points,0.0,False
+2024,1,Rodri,Manchester City,Midfielder,Spain,1170.0,points,0.17639077340569878,True
+2024,2,Vinícius Júnior,Real Madrid,Forward,Brazil,1129.0,points,0.17020955826925976,False
+2024,3,Jude Bellingham,Real Madrid,Midfielder,England,917.0,points,0.13824815317352632,False
+2024,4,Dani Carvajal,Real Madrid,Defender,Spain,550.0,points,0.08291873963515754,False
+2024,5,Erling Haaland,Manchester City,Forward,Norway,432.0,points,0.06512890094979647,False
+2024,6,Kylian Mbappé,Paris Saint-Germain,Forward,France,420.0,points,0.06331976481230213,False
+2024,7,Lautaro Martínez,Inter Milan,Forward,Argentina,402.0,points,0.06060606060606061,False
+2024,8,Lamine Yamal,Barcelona,Forward,Spain,383.0,points,0.05774159505502789,False
+2024,9,Toni Kroos,Real Madrid,Midfielder,Germany,291.0,points,0.0438715513342379,False
+2024,10,Harry Kane,Bayern Munich,Forward,England,201.0,points,0.030303030303030304,False
+2024,11,Phil Foden,Manchester City,Midfielder,England,157.0,points,0.0236695311322177,False
+2024,12,Florian Wirtz,Bayer Leverkusen,Midfielder,Germany,101.0,points,0.01522689582391075,False
+2024,13,Dani Olmo,RB Leipzig,Midfielder,Spain,86.0,points,0.012965475652042816,False
+2024,14,Ademola Lookman,Atalanta,Forward,Nigeria,82.0,points,0.012362430272878033,False
+2024,15,Nico Williams,Athletic Bilbao,Forward,Spain,73.0,points,0.011005578169757274,False
+2024,16,Granit Xhaka,Bayer Leverkusen,Midfielder,Switzerland,60.0,points,0.009045680687471733,False
+2024,17,Federico Valverde,Real Madrid,Midfielder,Uruguay,58.0,points,0.008744157997889341,False
+2024,18,Emiliano Martínez,Aston Villa,Goalkeeper,Argentina,28.0,points,0.004221317654153475,False
+2024,19,Martin Ødegaard,Arsenal,Midfielder,Norway,16.0,points,0.0024121815166591285,False
+2024,20,Hakan Çalhanoğlu,Inter Milan,Midfielder,Turkey,15.0,points,0.002261420171867933,False
+2024,21,Bukayo Saka,Arsenal,Forward,England,14.0,points,0.0021106588270767375,False
+2024,22,Antonio Rüdiger,Real Madrid,Defender,Germany,13.0,points,0.001959897482285542,False
+2024,23,Rúben Dias,Manchester City,Defender,Portugal,8.0,points,0.0012060907583295642,False
+2024,24,William Saliba,Arsenal,Defender,France,8.0,points,0.0012060907583295642,False
+2024,25,Cole Palmer,Chelsea,Forward,England,7.0,points,0.0010553294135383687,False
+2024,26,Declan Rice,Arsenal,Midfielder,England,5.0,points,0.0007538067239559777,False
+2024,27,Vitinha,Paris Saint-Germain,Midfielder,Portugal,5.0,points,0.0007538067239559777,False
+2024,28,Álex Grimaldo,Bayer Leverkusen,Defender,Spain,2.0,points,0.00030152268958239106,False
+2024,29,Artem Dovbyk,Girona,Forward,Ukraine,0.0,points,0.0,False
+2024,29,Mats Hummels,Borussia Dortmund,Defender,Germany,0.0,points,0.0,False
+2025,1,Ousmane Dembélé,Paris Saint-Germain,Forward,France,1380.0,points,0.20597014925373133,True
+2025,2,Lamine Yamal,Barcelona,Forward,Spain,1059.0,points,0.1580597014925373,False
+2025,3,Vitinha,Paris Saint-Germain,Midfielder,Portugal,703.0,points,0.10492537313432836,False
+2025,4,Mohamed Salah,Liverpool,Forward,Egypt,657.0,points,0.09805970149253732,False
+2025,5,Raphinha,Barcelona,Forward,Brazil,620.0,points,0.09253731343283582,False
+2025,6,Achraf Hakimi,Paris Saint-Germain,Defender,Morocco,484.0,points,0.07223880597014926,False
+2025,7,Kylian Mbappé,Real Madrid,Forward,France,378.0,points,0.05641791044776119,False
+2025,8,Cole Palmer,Chelsea,Forward,England,211.0,points,0.031492537313432836,False
+2025,9,Gianluigi Donnarumma,Paris Saint-Germain,Goalkeeper,Italy,172.0,points,0.025671641791044777,False
+2025,10,Nuno Mendes,Paris Saint-Germain,Defender,Portugal,171.0,points,0.025522388059701494,False
+2025,11,Pedri,Barcelona,Midfielder,Spain,124.0,points,0.018507462686567163,False
+2025,12,Khvicha Kvaratskhelia,Napoli|Paris Saint-Germain,Forward,Georgia,123.0,points,0.01835820895522388,False
+2025,13,Harry Kane,Bayern Munich,Forward,England,112.0,points,0.01671641791044776,False
+2025,14,Désiré Doué,Paris Saint-Germain,Midfielder,France,74.0,points,0.011044776119402985,False
+2025,15,Viktor Gyökeres,Sporting CP,Forward,Sweden,56.0,points,0.00835820895522388,False
+2025,16,Vinícius Júnior,Real Madrid,Forward,Brazil,51.0,points,0.007611940298507463,False
+2025,17,Robert Lewandowski,Barcelona,Forward,Poland,49.0,points,0.007313432835820896,False
+2025,18,Scott McTominay,Manchester United|Napoli,Midfielder,Scotland,45.0,points,0.006716417910447761,False
+2025,19,João Neves,Paris Saint-Germain,Midfielder,Portugal,40.0,points,0.005970149253731343,False
+2025,20,Lautaro Martínez,Inter Milan,Forward,Argentina,37.0,points,0.0055223880597014925,False
+2025,21,Serhou Guirassy,Borussia Dortmund,Forward,Guinea,25.0,points,0.0037313432835820895,False
+2025,22,Alexis Mac Allister,Liverpool,Midfielder,Argentina,21.0,points,0.003134328358208955,False
+2025,23,Jude Bellingham,Real Madrid,Midfielder,England,21.0,points,0.003134328358208955,False
+2025,24,Fabián Ruiz,Paris Saint-Germain,Midfielder,Spain,20.0,points,0.0029850746268656717,False
+2025,25,Denzel Dumfries,Inter Milan,Defender,Netherlands,20.0,points,0.0029850746268656717,False
+2025,26,Erling Haaland,Manchester City,Forward,Norway,18.0,points,0.0026865671641791043,False
+2025,27,Declan Rice,Arsenal,Midfielder,England,13.0,points,0.0019402985074626865,False
+2025,28,Virgil van Dijk,Liverpool,Defender,Netherlands,7.0,points,0.001044776119402985,False
+2025,29,Florian Wirtz,Bayer Leverkusen,Midfielder,Germany,5.0,points,0.0007462686567164179,False
+2025,30,Michael Olise,Bayern Munich,Forward,France,4.0,points,0.0005970149253731343,False

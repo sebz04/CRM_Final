@@ -1,0 +1,23 @@
+<section id="design" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Data &amp; research design</p>
+<h2>Votes joined to 1.9 million match appearances</h2>
+</div>
+<div class="split">
+<div class="tiles" style="width:700px;">
+<div class="tile"><p class="n">12</p><p class="t">award editions (no award in 2020)</p></div>
+<div class="tile"><p class="n">339</p><p class="t">nominee-years</p></div>
+<div class="tile"><p class="n">155</p><p class="t">different players</p></div>
+<div class="tile"><p class="n">35</p><p class="t">clubs</p></div>
+</div>
+<ul class="bullets" style="width:900px;">
+<li><b>Outcome:</b> each nominee’s share of that year’s votes, so years with different scoring systems compare fairly</li>
+<li><b>Individual stats</b> (Transfermarkt): goals, assists, per-90 rates, Champions League output, minutes, cards, counted inside each award’s eligibility window</li>
+<li><b>Team trophies:</b> league titles and Champions League results computed from match results; international trophies hand-coded</li>
+<li><b>Validity checks:</b> 339 of 339 nominees matched; trophies checked against known winners; two data bugs found and fixed</li>
+</ul>
+</div>
+<aside>Presenter A · about 50 seconds.
+
+We scraped the official vote tables from Wikipedia and joined them to about 1.9 million Transfermarkt match appearances. The key construct is vote share: it makes years comparable even though the scoring system changed (FIFA format 2013–15, points from 2016). Stats are counted only inside each award’s eligibility window: November to October before 2022, and the August to July season from 2022, when voting switched to season-based. We model that rule change too.</aside>
+</section>
